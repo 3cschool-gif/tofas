@@ -1,6 +1,7 @@
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const codeHTML = s => String(s).split(/("[^"\n]*")/).map(p => /^"[^"\n]*"$/.test(p) ? '"<bdi dir="auto">' + esc(p.slice(1, -1)) + '</bdi>"' : esc(p)).join('');
 const ZOOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>';
 const T = {
  ar:{list:'قائمة الأسئلة',back:'رجوع',next:'التالي',finish:'إنهاء الاختبار',q:'السؤال',left:'الوقت',min:'',not:'غير مُجاب',done:'تمت الإجابة',explain:'عرض شرح الكود',hide:'إخفاء الشرح',
@@ -8,13 +9,13 @@ const T = {
      res:'نتيجتك',time:'خلصت في',correct:'صح',wrong:'غلط',skip:'من غير إجابة',all:'كل الأسئلة',onlyWrong:'الغلط بس',retry:'اختبار من جديد',home:'كل الامتحانات',
      your:'إجابتك',right:'الإجابة الصح',answered:'متجاوب',cur:'السؤال الحالي',noans:'مش متجاوب',extra:'✦ إضافي',
      msg:p=>p>=85?'ممتاز! مستواك عالي جدًا.':p>=65?'كويس جدًا، راجع الأسئلة اللي غلطت فيها.':p>=50?'نجحت، بس محتاج مراجعة أكتر.':'محتاج تذاكر تاني وتجرّب.',
-     resume:'كمّلنا من مكان ما وقفت',later:'كمّل بعدين',close:'إغلاق',loading:'جاري التحميل…',err:'الامتحان مقفول',need:'ادخل من الصفحة الرئيسية واكتب كود الامتحان الأول.'},
+     outLbl:'الناتج اللي بيطلع من الاختيار ده:',resume:'كمّلنا من مكان ما وقفت',later:'كمّل بعدين',close:'إغلاق',loading:'جاري التحميل…',err:'الامتحان مقفول',need:'ادخل من الصفحة الرئيسية واكتب كود الامتحان الأول.'},
  en:{list:'Question list',back:'Back',next:'Next',finish:'Finish exam',q:'Question',left:'Time',min:'',not:'Not answered',done:'Answered',explain:'Show code explanation',hide:'Hide explanation',
      sure:'Finish the exam?',unans:n=>n?`${n} question(s) are still unanswered.`:'You answered every question.',yes:'Finish and submit',no:'Back to questions',timeup:'Time is up. The exam was submitted.',
      res:'Your result',time:'Finished in',correct:'Correct',wrong:'Wrong',skip:'Not answered',all:'All questions',onlyWrong:'Wrong only',retry:'Try again',home:'All exams',
      your:'Your answer',right:'Correct answer',answered:'Answered',cur:'Current',noans:'Not answered',extra:'✦ Extra',
      msg:p=>p>=85?'Excellent! Very strong level.':p>=65?'Very good. Review the questions you missed.':p>=50?'You passed, but more review will help.':'Study a bit more and try again.',
-     resume:'Continuing where you stopped',later:'Continue later',close:'Close',loading:'Loading…',err:'This exam is locked',need:'Go to the home page and enter your exam code first.'}
+     outLbl:'What this option outputs:',resume:'Continuing where you stopped',later:'Continue later',close:'Close',loading:'Loading…',err:'This exam is locked',need:'Go to the home page and enter your exam code first.'}
 };
 const id = new URLSearchParams(location.search).get('id') || '';
 let D, L, S, timer = null, review = false;
@@ -49,18 +50,18 @@ function tick(){ $('timeVal').textContent = fmtT(S.el); $('timeLbl').textContent
 function topHTML(q){
   if (q.top.t === 'web') return `<div class="target">${q.top.v}</div>`;
   const code = q.top.t === 'code';
-  return `<div class="target"><pre class="${code?'code':''}">${esc(q.top.v)}</pre><button class="zoom" data-zoom="top" aria-label="zoom">${ZOOM}</button></div>`;
+  return `<div class="target"><pre class="${code?'code':''}">${code ? codeHTML(q.top.v) : esc(q.top.v)}</pre><button class="zoom" data-zoom="top" aria-label="zoom">${ZOOM}</button></div>`;
 }
 function qPanel(q, i, extra){
   const st = S.ans[i] === null ? `<span class="status">${L.not}</span>` : `<span class="status done">${L.done}</span>`;
   return `<section class="qpanel"><div class="qtitle"><h2>${L.q} ${i+1}</h2>${review?'':st}${q.x?`<span class="xtag">${L.extra}</span>`:''}${extra||''}</div>
-    <p class="prompt">${q.p}</p>${q.n?`<p class="note">${q.n}</p>`:''}${topHTML(q)}</section>`;
+    <p class="prompt">${q.p}</p>${q.n && !q.n.includes('اليمين للشمال')?`<p class="note">${q.n}</p>`:''}${topHTML(q)}</section>`;
 }
 function optHTML(q, k, cls, why){
   const out = q.k === 'out';
   return `<div class="opt ${cls}" role="radio" tabindex="0" aria-checked="${cls.includes('sel')}" data-k="${k}">
     <div class="side"><b>${k+1}</b><span class="radio"></span></div>
-    <div class="optcol"><div class="body"><pre class="${out?'out':''}">${esc(q.o[k])}</pre><button class="zoom" data-zoom="${k}" aria-label="zoom">${ZOOM}</button></div>${why!==undefined?`<div class="why">${why}</div>`:''}</div></div>`;
+    <div class="optcol"><div class="body"><pre class="${out?'out':''}">${out ? esc(q.o[k]) : codeHTML(q.o[k])}</pre><button class="zoom" data-zoom="${k}" aria-label="zoom">${ZOOM}</button></div>${why!==undefined?`<div class="why">${why}</div>`:''}</div></div>`;
 }
 function render(){
   const q = D.q[S.cur], i = S.cur;
@@ -90,7 +91,7 @@ function zoom(which){
   const q = D.q[S.cur] || D.q[0];
   let txt, rtl = false;
   if (which === 'top') { txt = q.top.v; rtl = q.top.t === 'text' && D.lang === 'ar'; } else { txt = q.o[+which]; rtl = q.k === 'out' && D.lang === 'ar'; }
-  $('layer').innerHTML = `<div class="shade" data-close><div class="zoomed"><pre class="${rtl?'rtl':''}">${esc(txt)}</pre><div class="row" style="margin-top:14px"><button class="btn light" data-close>${L.close}</button></div></div></div>`;
+  $('layer').innerHTML = `<div class="shade" data-close><div class="zoomed"><pre class="${rtl?'rtl':''}">${rtl ? esc(txt) : codeHTML(txt)}</pre><div class="row" style="margin-top:14px"><button class="btn light" data-close>${L.close}</button></div></div></div>`;
   $('layer').hidden = false;
 }
 function submit(timeUp){
@@ -110,7 +111,7 @@ function showResult(filter){
     const k = S.keys[i], a = S.ans[i], st = a === null ? 'skip' : (a === k.a ? 'ok' : 'bad');
     if (filter === 'wrong' && st === 'ok') return '';
     const opts = q.o.map((_, j) => {
-      const why = j !== k.a && (k.w[j] || k.r[j]) ? `${k.w[j]||''}${k.r[j]?`<span class="res">→ ${esc(k.r[j])}</span>`:''}` : '';
+      const why = j !== k.a && (k.w[j] || k.r[j]) ? `<div>${k.w[j]||''}</div>${k.r[j]?`<div class="reslbl">${L.outLbl}</div><pre class="resbox">${esc(k.r[j].split(' ⏎ ').join('\n'))}</pre>`:''}` : '';
       return optHTML(q, j, j === k.a ? 'right' : (j === a ? 'wrong' : ''), why);
     }).join('');
     const btn = `<button class="explain" data-why="${i}">${L.explain}</button>`;
