@@ -7,7 +7,7 @@
 <link rel="icon" href="logo3c.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1796036451">
+<link rel="stylesheet" href="style.css?v=1796036517">
 <style>
 .gate{max-width:520px}
 .gate form{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -113,7 +113,7 @@ function renderTerm(){
     <p class="sub" style="margin:0 0 6px">${t.lang}</p>
     <div class="lchoose"><button data-el="ar" class="${elang==='ar'?'on':''}">عربي</button><button data-el="en" class="${elang==='en'?'on':''}">English</button></div>
     <div class="ulist">${B.units.map(u => { const id = `${B.key}-${u.id}-${elang}`, b = best(id), p = prog(id);
-      return `<a class="unit" href="exam.html?id=${id}" data-open="${id}"><span class="un">${u.n}</span><span class="ut"><b>${elang === 'ar' ? u.ar : u.en}</b><small>${t.ch} ${u.ch} · ${t.q15}${u.web ? ' · ' + t.web : ''}</small></span><span class="ub">${p ? `<em>${t.cont} ${p}</em>` : b !== '' ? `<em class="${+b >= 12 ? 'g' : ''}">${t.best}: ${b}/15</em>` : `<em class="s">${t.startU}</em>`}</span></a>`; }).join('')}</div>
+      return `<a class="unit" href="exam.html?id=${id}" data-open="${id}"><span class="un">${u.n}</span><span class="ut"><b>${elang === 'ar' ? u.ar : u.en}</b><small>${t.ch} <bdi dir="ltr">${u.ch}</bdi> · ${t.q15}${u.web ? ' · ' + t.web : ''}</small></span><span class="ub">${p ? `<em>${t.cont} ${p}</em>` : b !== '' ? `<em class="${+b >= 12 ? 'g' : ''}">${t.best}: ${b}/15</em>` : `<em class="s">${t.startU}</em>`}</span></a>`; }).join('')}</div>
     <button class="other" id="other">${t.other}</button></article>`;
 }
 $('langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; elang = lang; try { localStorage.setItem('tofas3c-lang', lang); } catch(e) {} render(); });
