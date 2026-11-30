@@ -33,6 +33,8 @@ pre,code,.mono{font-family:"Noto Sans Mono","Noto Sans Arabic",ui-monospace,mono
 .count .sep{width:1px;align-self:stretch;background:#ffffff33}
 .count .t b{font-size:22px}.count .t span{font-size:13px;opacity:.85}
 .count .t.low b{color:#ff8f8f}
+.later{background:transparent;color:#fff;border:1.5px solid #ffffff99;border-radius:999px;padding:8px 18px;min-height:44px;font-weight:700}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--bar1);color:#fff;padding:10px 20px;border-radius:999px;z-index:50;box-shadow:0 8px 24px #0005}
 .finish{background:linear-gradient(90deg,var(--cy),var(--cy2));color:#06303a;border:0;border-radius:999px;padding:9px 30px;min-height:44px;font-weight:700}
 
 /* ---------- exam layout ---------- */
@@ -168,7 +170,7 @@ footer img{width:26px;height:26px;border-radius:6px;vertical-align:middle;margin
 @media(max-width:640px){
  .bar-in{gap:8px}.menu span,.logo small,.logo span{display:none}
  .count{gap:8px;padding:4px 10px}.count .q b,.count .t b{font-size:18px}
- .arrow{padding:8px 14px}.finish{padding:9px 16px}
+ .arrow{padding:8px 14px}.finish{padding:9px 16px}.later{padding:8px 12px}
  .opt .body pre{font-size:13px}.dgrid{grid-template-columns:repeat(5,1fr)}
  .score{grid-template-columns:minmax(0,1fr);justify-items:start}
 }

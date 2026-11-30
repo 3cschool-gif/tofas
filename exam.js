@@ -8,13 +8,13 @@ const T = {
      res:'نتيجتك',time:'خلصت في',correct:'صح',wrong:'غلط',skip:'من غير إجابة',all:'كل الأسئلة',onlyWrong:'الغلط بس',retry:'اختبار من جديد',home:'كل الامتحانات',
      your:'إجابتك',right:'الإجابة الصح',answered:'متجاوب',cur:'السؤال الحالي',noans:'مش متجاوب',extra:'✦ إضافي',
      msg:p=>p>=85?'ممتاز! مستواك عالي جدًا.':p>=65?'كويس جدًا، راجع الأسئلة اللي غلطت فيها.':p>=50?'نجحت، بس محتاج مراجعة أكتر.':'محتاج تذاكر تاني وتجرّب.',
-     resume:'كمّلنا من مكان ما وقفت.',close:'إغلاق',loading:'جاري التحميل…',err:'الامتحان مقفول',need:'ادخل من الصفحة الرئيسية واكتب كود الامتحان الأول.'},
+     resume:'كمّلنا من مكان ما وقفت',later:'كمّل بعدين',close:'إغلاق',loading:'جاري التحميل…',err:'الامتحان مقفول',need:'ادخل من الصفحة الرئيسية واكتب كود الامتحان الأول.'},
  en:{list:'Question list',back:'Back',next:'Next',finish:'Finish exam',q:'Question',left:'Time',min:'',not:'Not answered',done:'Answered',explain:'Show code explanation',hide:'Hide explanation',
      sure:'Finish the exam?',unans:n=>n?`${n} question(s) are still unanswered.`:'You answered every question.',yes:'Finish and submit',no:'Back to questions',timeup:'Time is up. The exam was submitted.',
      res:'Your result',time:'Finished in',correct:'Correct',wrong:'Wrong',skip:'Not answered',all:'All questions',onlyWrong:'Wrong only',retry:'Try again',home:'All exams',
      your:'Your answer',right:'Correct answer',answered:'Answered',cur:'Current',noans:'Not answered',extra:'✦ Extra',
      msg:p=>p>=85?'Excellent! Very strong level.':p>=65?'Very good. Review the questions you missed.':p>=50?'You passed, but more review will help.':'Study a bit more and try again.',
-     resume:'Continuing where you stopped.',close:'Close',loading:'Loading…',err:'This exam is locked',need:'Go to the home page and enter your exam code first.'}
+     resume:'Continuing where you stopped',later:'Continue later',close:'Close',loading:'Loading…',err:'This exam is locked',need:'Go to the home page and enter your exam code first.'}
 };
 const id = new URLSearchParams(location.search).get('id') || '';
 let D, L, S, timer = null, review = false;
@@ -31,17 +31,20 @@ async function init(){
   const lang = id.split('-')[1] === 'en' ? 'en' : 'ar'; setDir(lang); L = T[lang];
   $('main').innerHTML = `<p>${L.loading}</p>`;
   try { D = JSON.parse(sessionStorage.getItem('tofas3c-x-' + id)); } catch(e) { D = null; }
-  if (!D || !D.q) { $('main').innerHTML = `<div class="qpanel" style="position:static;max-width:560px"><h2 style="margin-top:0">${L.err}</h2><p>${L.need}</p><a class="finish" style="display:inline-block;text-decoration:none" href="./">${L.home}</a></div>`; ['backBtn','nextBtn','finishBtn'].forEach(b => $(b).hidden = true); return; }
+  if (!D || !D.q) { $('main').innerHTML = `<div class="qpanel" style="position:static;max-width:560px"><h2 style="margin-top:0">${L.err}</h2><p>${L.need}</p><a class="finish" style="display:inline-block;text-decoration:none" href="./">${L.home}</a></div>`; ['backBtn','nextBtn','finishBtn','laterBtn'].forEach(b => $(b).hidden = true); return; }
   document.title = `TOFAS · ${D.subj} · ${D.name}`;
   $('ttl').textContent = D.subj; $('sub').textContent = `${D.name} · ${lang==='ar'?'نموذج':'Form'} ${D.form}`;
-  $('menuTxt').textContent = L.list; $('backBtn').textContent = L.back; $('nextBtn').textContent = L.next; $('finishBtn').textContent = L.finish;
+  $('menuTxt').textContent = L.list; $('backBtn').textContent = L.back; $('nextBtn').textContent = L.next; $('finishBtn').textContent = L.finish; $('laterBtn').textContent = L.later;
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
   S = (s && !s.done && s.ans && s.ans.length === D.q.length && s.el !== undefined) ? s : {ans: Array(D.q.length).fill(null), cur: 0, el: 0, done: false};
+  const resumed = S.ans.some(a => a !== null);
   startClock();
   render();
+  if (resumed) toast(L.resume + ' (' + S.ans.filter(a => a !== null).length + '/' + D.q.length + ')');
 }
+function toast(m){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 4000); }
 const fmtT = s => { const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
-function startClock(){ clearInterval(timer); timer = setInterval(() => { S.el++; tick(); if (S.el % 5 === 0) save(); }, 1000); tick(); }
+function startClock(){ clearInterval(timer); timer = setInterval(() => { if (document.hidden) return; S.el++; tick(); if (S.el % 5 === 0) save(); }, 1000); tick(); }
 function tick(){ $('timeVal').textContent = fmtT(S.el); $('timeLbl').textContent = L.left; $('timeMin').textContent = ''; }
 function topHTML(q){
   if (q.top.t === 'web') return `<div class="target">${q.top.v}</div>`;
@@ -95,7 +98,7 @@ function submit(timeUp){
   try { localStorage.removeItem(KEY); } catch(e) {}
   const keys = D.q.map(q => dec(q.z));
   S.keys = keys; S.res = keys.map((k, i) => S.ans[i] === k.a);
-  ['backBtn','nextBtn','finishBtn'].forEach(b => $(b).hidden = true); $('timeBox').hidden = true; $('sep').hidden = true;
+  ['backBtn','nextBtn','finishBtn','laterBtn'].forEach(b => $(b).hidden = true); $('timeBox').hidden = true; $('sep').hidden = true;
   $('qLbl').textContent = L.res; $('qNow').textContent = S.res.filter(Boolean).length; $('qTot').textContent = D.q.length;
   S.timeUp = timeUp; showResult('all'); window.scrollTo({top:0});
 }
@@ -125,11 +128,14 @@ $('menuBtn').addEventListener('click', () => { if (D) drawer(); });
 $('backBtn').addEventListener('click', () => go(S.cur - 1));
 $('nextBtn').addEventListener('click', () => S.cur < D.q.length - 1 ? go(S.cur + 1) : confirmFinish());
 $('finishBtn').addEventListener('click', confirmFinish);
+$('laterBtn').addEventListener('click', () => { save(); location.href = './?saved=1'; });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.done) save(); });
+window.addEventListener('pagehide', () => { if (S && !S.done) save(); });
 $('main').addEventListener('click', e => {
   const z = e.target.closest('[data-zoom]'); if (z) { e.stopPropagation(); if (review) { const art = z.closest('.rq'); if (art) S.cur = +art.id.slice(2); } zoom(z.dataset.zoom); return; }
   const w = e.target.closest('[data-why]'); if (w) { const g = $('g' + w.dataset.why); g.classList.toggle('showwhy'); w.textContent = g.classList.contains('showwhy') ? L.hide : L.explain; return; }
   const f = e.target.closest('[data-f]'); if (f) { showResult(f.dataset.f); return; }
-  if (e.target.id === 'retry') { S = {ans: Array(D.q.length).fill(null), cur: 0, el: 0, done: false}; review = false; ['backBtn','nextBtn','finishBtn'].forEach(b => $(b).hidden = false); $('timeBox').hidden = false; $('sep').hidden = false; startClock(); render(); window.scrollTo({top:0}); return; }
+  if (e.target.id === 'retry') { S = {ans: Array(D.q.length).fill(null), cur: 0, el: 0, done: false}; review = false; ['backBtn','nextBtn','finishBtn','laterBtn'].forEach(b => $(b).hidden = false); $('timeBox').hidden = false; $('sep').hidden = false; startClock(); render(); window.scrollTo({top:0}); return; }
   const o = e.target.closest('.opt'); if (o && !review) pick(+o.dataset.k);
 });
 $('main').addEventListener('keydown', e => { const o = e.target.closest('.opt'); if (o && !review && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+o.dataset.k); } });
