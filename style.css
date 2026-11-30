@@ -38,7 +38,7 @@ pre,code,.mono{font-family:"Noto Sans Mono","Noto Sans Arabic",ui-monospace,mono
 .finish{background:linear-gradient(90deg,var(--cy),var(--cy2));color:#06303a;border:0;border-radius:999px;padding:9px 30px;min-height:44px;font-weight:700}
 
 /* ---------- exam layout ---------- */
-.wrap{max-width:1320px;margin:0 auto;padding:18px max(2vw,12px) 60px}
+.wrap{max-width:1840px;margin:0 auto;padding:18px max(2vw,12px) 60px}
 .qgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
 [dir=rtl] .qgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
 .qpanel{background:var(--panel);border-radius:10px;padding:18px 20px;position:sticky;top:96px}
@@ -233,8 +233,8 @@ footer img{width:26px;height:26px;border-radius:6px;vertical-align:middle;margin
 @media(min-width:1000px){.bar-in{flex-wrap:nowrap}.finish{padding:9px 22px}.later{padding:8px 14px}}
 
 /* per-question layouts: no horizontal scrolling */
-.qgrid,[dir=rtl] .qgrid{grid-template-columns:minmax(0,.72fr) minmax(0,1.6fr)}
-.qgrid.L-short,[dir=rtl] .qgrid.L-short{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.qgrid,[dir=rtl] .qgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+.qgrid.L-short,[dir=rtl] .qgrid.L-short{grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr)}
 .qgrid.L-stack,[dir=rtl] .qgrid.L-stack{grid-template-columns:minmax(0,1fr)}
 .qgrid.L-stack .qpanel{position:static;order:0!important}.qgrid.L-stack .opts{order:1!important}
 .opts.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
