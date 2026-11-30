@@ -123,13 +123,41 @@ function layout(q){
   const maxLen = Math.max(...q.o.join('\n').split('\n').map(l => l.length));
   return {g: maxLen <= 30 ? 'L-short' : 'L-wide', o: ''};
 }
+const cw = p => { const w0 = p.style.width, d0 = p.style.display; p.style.width = 'max-content'; p.style.display = 'block'; const w = p.getBoundingClientRect().width; p.style.width = w0; p.style.display = d0; return Math.ceil(w); };
+function sizeGrid(g){
+  g.style.gridTemplateColumns = '';
+  if (innerWidth < 900) return;
+  const qp = g.querySelector('.qpanel'), tp = g.querySelector('.target pre'), ops = [...g.querySelectorAll('.opt .body pre')];
+  if (!qp || !ops.length) return;
+  ops.forEach(p => { p.style.fontSize = ''; p.classList.remove('wrap'); });
+  let needQ = 300;
+  if (tp) { tp.style.fontSize = ''; tp.classList.remove('wrap'); const ws = tp.style.whiteSpace; tp.style.whiteSpace = 'pre'; needQ = cw(tp) + (qp.clientWidth - tp.clientWidth) + 4; tp.style.whiteSpace = ws; }
+  const wv = g.querySelector('.target .browser'); if (wv) needQ = Math.max(needQ, 380);
+  const o0 = ops[0].closest('.opt'), ow = Math.max(...ops.map(cw));
+  const needO = ow + (o0.clientWidth - ops[0].clientWidth) + 6;
+  const gap = parseFloat(getComputedStyle(g).columnGap) || 18, W = g.clientWidth - gap;
+  needQ = Math.max(needQ, 280);
+  let q, o;
+  if (needQ + needO <= W) { o = Math.min(W - needQ, Math.max(needO * 1.3, needO + 120, 380)); q = W - o; }
+  else if (needO <= W * 0.7) { o = needO; q = W - o; }
+  else { o = W * 0.7; q = W - o; }
+  g.style.gridTemplateColumns = `${Math.floor(q)}px ${Math.floor(o)}px`;
+}
 function fit(){
-  requestAnimationFrame(() => document.querySelectorAll('.opt .body pre, .target pre, .resbox').forEach(p => {
-    p.style.fontSize = ''; p.classList.remove('wrap');
-    let fs = parseFloat(getComputedStyle(p).fontSize);
-    while (p.scrollWidth > p.clientWidth + 1 && fs > 11.5) { fs -= 0.5; p.style.fontSize = fs + 'px'; }
-    if (p.scrollWidth > p.clientWidth + 1) p.classList.add('wrap');
-  }));
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.qgrid').forEach(sizeGrid);
+    document.querySelectorAll('.opt .body pre, .target pre, .resbox').forEach(p => {
+      if (p.closest('.target') && !p.classList.contains('code')) {
+        p.style.fontSize = ''; let fs = parseFloat(getComputedStyle(p).fontSize);
+        while (cw(p) > p.clientWidth + 1 && fs > 13) { fs -= 0.5; p.style.fontSize = fs + 'px'; }
+        return;
+      }
+      p.style.fontSize = ''; p.classList.remove('wrap');
+      let fs = parseFloat(getComputedStyle(p).fontSize);
+      while (p.scrollWidth > p.clientWidth + 1 && fs > 11.5) { fs -= 0.5; p.style.fontSize = fs + 'px'; }
+      if (p.scrollWidth > p.clientWidth + 1) p.classList.add('wrap');
+    });
+  });
 }
 function render(){
   const n = S.cur, q = Q(n), locked = S.locked[n];
