@@ -9,13 +9,19 @@ const T = {
      res:'نتيجتك',time:'خلصت في',correct:'صح',wrong:'غلط',skip:'من غير إجابة',all:'كل الأسئلة',onlyWrong:'الغلط بس',retry:'اختبار من جديد',home:'كل الامتحانات',
      your:'إجابتك',right:'الإجابة الصح',answered:'متجاوب',cur:'السؤال الحالي',noans:'مش متجاوب',extra:'✦ إضافي',
      msg:p=>p>=85?'ممتاز! مستواك عالي جدًا.':p>=65?'كويس جدًا، راجع الأسئلة اللي غلطت فيها.':p>=50?'نجحت، بس محتاج مراجعة أكتر.':'محتاج تذاكر تاني وتجرّب.',
-     outLbl:'الناتج اللي بيطلع من الاختيار ده:',resume:'كمّلنا من مكان ما وقفت',later:'كمّل بعدين',close:'إغلاق',loading:'جاري التحميل…',err:'الامتحان مقفول',need:'ادخل من الصفحة الرئيسية واكتب كود الامتحان الأول.'},
+     outLbl:'',xTitle:'شرح الإجابة',rightShort:'الصح',yourShort:'اختيارك',wanted:'المطلوب',gives:n=>`اختيار ${n} بيطلّع`,
+     whyMine:n=>`ليه اختيار ${n} غلط؟`,whyOther:n=>`ليه اختيار ${n} غلط؟`,generic:'الناتج بتاعه مختلف عن المطلوب.',
+     okMsg:n=>`إجابتك صح. الإجابة الصح هي اختيار ${n}.`,badMsg:(m,n)=>`اخترت ${m}، والإجابة الصح هي اختيار ${n}.`,skipMsg:n=>`مجاوبتش على السؤال ده. الإجابة الصح هي اختيار ${n}.`,
+     others:n=>`ليه باقي الاختيارات غلط؟ (${n})`,resume:'كمّلنا من مكان ما وقفت',later:'كمّل بعدين',close:'إغلاق',loading:'جاري التحميل…',err:'الامتحان مقفول',need:'ادخل من الصفحة الرئيسية واكتب كود الامتحان الأول.'},
  en:{list:'Question list',back:'Back',next:'Next',finish:'Finish exam',q:'Question',left:'Time',min:'',not:'Not answered',done:'Answered',explain:'Show code explanation',hide:'Hide explanation',
      sure:'Finish the exam?',unans:n=>n?`${n} question(s) are still unanswered.`:'You answered every question.',yes:'Finish and submit',no:'Back to questions',timeup:'Time is up. The exam was submitted.',
      res:'Your result',time:'Finished in',correct:'Correct',wrong:'Wrong',skip:'Not answered',all:'All questions',onlyWrong:'Wrong only',retry:'Try again',home:'All exams',
      your:'Your answer',right:'Correct answer',answered:'Answered',cur:'Current',noans:'Not answered',extra:'✦ Extra',
      msg:p=>p>=85?'Excellent! Very strong level.':p>=65?'Very good. Review the questions you missed.':p>=50?'You passed, but more review will help.':'Study a bit more and try again.',
-     outLbl:'What this option outputs:',resume:'Continuing where you stopped',later:'Continue later',close:'Close',loading:'Loading…',err:'This exam is locked',need:'Go to the home page and enter your exam code first.'}
+     outLbl:'',xTitle:'Explanation',rightShort:'Correct',yourShort:'Yours',wanted:'Required output',gives:n=>`Option ${n} outputs`,
+     whyMine:n=>`Why is option ${n} wrong?`,whyOther:n=>`Why is option ${n} wrong?`,generic:'Its output is different from the required one.',
+     okMsg:n=>`Your answer is correct. The correct answer is option ${n}.`,badMsg:(m,n)=>`You chose ${m}. The correct answer is option ${n}.`,skipMsg:n=>`You did not answer this question. The correct answer is option ${n}.`,
+     others:n=>`Why are the other options wrong? (${n})`,resume:'Continuing where you stopped',later:'Continue later',close:'Close',loading:'Loading…',err:'This exam is locked',need:'Go to the home page and enter your exam code first.'}
 };
 const id = new URLSearchParams(location.search).get('id') || '';
 let D, L, S, timer = null, review = false;
@@ -103,6 +109,23 @@ function submit(timeUp){
   $('qLbl').textContent = L.res; $('qNow').textContent = S.res.filter(Boolean).length; $('qTot').textContent = D.q.length;
   S.timeUp = timeUp; showResult('all'); window.scrollTo({top:0});
 }
+function outBox(t){ return `<pre class="resbox">${esc(String(t).split(' ⏎ ').join('\n'))}</pre>`; }
+function explainHTML(q, k, a){
+  const exp = q.k === 'prg' ? q.top.v : null;
+  const item = (j, mine) => {
+    const out = k.r[j];
+    const cmp = out ? (exp !== null
+      ? `<div class="cmp"><div><span>${L.wanted}</span>${outBox(exp)}</div><div><span>${L.gives(j+1)}</span>${outBox(out)}</div></div>`
+      : `<div class="cmp one"><div><span>${L.gives(j+1)}</span>${outBox(out)}</div></div>`) : '';
+    return `<div class="xitem ${mine ? 'mine' : ''}"><div class="xh"><b class="xn">${j+1}</b>${mine ? L.whyMine(j+1) : L.whyOther(j+1)}</div><p class="xr">${k.w[j] || L.generic}</p>${cmp}</div>`;
+  };
+  const others = q.o.map((_, j) => j).filter(j => j !== k.a && j !== a);
+  let head;
+  if (a === k.a) head = `<div class="xok">✓ ${L.okMsg(k.a+1)}</div>`;
+  else if (a === null) head = `<div class="xskip">${L.skipMsg(k.a+1)}</div>`;
+  else head = `<div class="xbad">✗ ${L.badMsg(a+1, k.a+1)}</div>` + item(a, true);
+  return `<div class="xpl"><h3>${L.xTitle}</h3>${head}${others.length ? `<details class="xmore" ${a === k.a ? 'open' : ''}><summary>${L.others(others.length)}</summary>${others.map(j => item(j, false)).join('')}</details>` : ''}</div>`;
+}
 function showResult(filter){
   const n = D.q.length, sc = S.res.filter(Boolean).length, pct = Math.round(sc*100/n);
   const C = 2*Math.PI*62, col = pct>=65?'#3ddc84':pct>=50?'#f5b301':'#ff6b6b';
@@ -110,13 +133,10 @@ function showResult(filter){
   const items = D.q.map((q, i) => {
     const k = S.keys[i], a = S.ans[i], st = a === null ? 'skip' : (a === k.a ? 'ok' : 'bad');
     if (filter === 'wrong' && st === 'ok') return '';
-    const opts = q.o.map((_, j) => {
-      const why = j !== k.a && (k.w[j] || k.r[j]) ? `<div>${k.w[j]||''}</div>${k.r[j]?`<div class="reslbl">${L.outLbl}</div><pre class="resbox">${esc(k.r[j].split(' ⏎ ').join('\n'))}</pre>`:''}` : '';
-      return optHTML(q, j, j === k.a ? 'right' : (j === a ? 'wrong' : ''), why);
-    }).join('');
-    const btn = `<button class="explain" data-why="${i}">${L.explain}</button>`;
+    const opts = q.o.map((_, j) => optHTML(q, j, j === k.a ? 'right' : (j === a ? 'wrong' : ''), undefined).replace('<span class="radio"></span>', '<span class="radio"></span>' + (j === k.a ? `<small class="otag ok">${L.rightShort}</small>` : j === a ? `<small class="otag bad">${L.yourShort}</small>` : ''))).join('');
+    const btn = `<button class="explain" data-why="${i}">${st === 'ok' ? L.explain : L.hide}</button>`;
     return `<article class="rq" id="rq${i}"><p class="rhead"><span>${L.q} ${i+1}</span><span class="pill ${st}">${st==='ok'?L.correct:st==='bad'?L.wrong:L.skip}</span><span class="pill lv">${k.l}${k.tp?' · '+k.tp:''}</span></p>
-      <div class="qgrid review ${st!=='ok'?'showwhy':''}" id="g${i}">${qPanel(q, i, btn).replace('</section>', `<p class="note" style="margin-top:10px">${a===null?L.skip:L.your+': '+(a+1)} · ${L.right}: ${k.a+1}</p></section>`)}<section class="opts">${opts}</section></div></article>`;
+      <div class="qgrid review ${st!=='ok'?'showwhy':''}" id="g${i}">${qPanel(q, i, btn).replace('</section>', explainHTML(q, k, a) + '</section>')}<section class="opts">${opts}</section></div></article>`;
   }).join('');
   $('main').innerHTML = `${S.timeUp?`<p class="note">${L.timeup}</p>`:''}
   <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#ffffff26" stroke-width="13"/><circle cx="75" cy="75" r="62" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="72" text-anchor="middle" fill="#fff" font-size="32" font-weight="700">${sc}/${n}</text><text x="75" y="100" text-anchor="middle" fill="#cfe3ea" font-size="18">${pct}%</text></svg>
