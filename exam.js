@@ -66,7 +66,7 @@ async function init(){
   $('menuTxt').textContent = L.list; $('backBtn').textContent = L.back; $('nextBtn').textContent = L.next; $('finishBtn').textContent = L.finish; $('laterBtn').textContent = L.later;
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
   if (s && !s.done && s.V && s.V.every(v => v.i < D.q.length)) { S = s; start(true); }
-  else chooseMode();
+  else { S = fresh('exam', D.q.map((_, i) => i), false); start(false); }
 }
 function bar(on){ ['backBtn','nextBtn','finishBtn','laterBtn'].forEach(b => $(b).hidden = !on); }
 function chooseMode(){
@@ -252,7 +252,7 @@ $('main').addEventListener('click', async e => {
   const w = e.target.closest('[data-why]'); if (w) { const g = $('g' + w.dataset.why); g.classList.toggle('showwhy'); w.textContent = g.classList.contains('showwhy') ? L.hide : L.explain; fit(); return; }
   const f = e.target.closest('[data-f]'); if (f) { showResult(f.dataset.f); return; }
   if (e.target.id === 'redo') { const idx = S.V.map((v, k) => k).filter(k => !S.res[k]).map(k => S.V[k].i); S = fresh('retry', idx, true); start(false); window.scrollTo({top:0}); return; }
-  if (e.target.id === 'retry') { chooseMode(); window.scrollTo({top:0}); return; }
+  if (e.target.id === 'retry') { S = fresh('exam', D.q.map((_, i) => i), false); start(false); window.scrollTo({top:0}); return; }
   if (e.target.id === 'copyRes') { const t = shareText(); try { await navigator.clipboard.writeText(t); } catch(err) { const r = document.createRange(); r.selectNodeContents($('rtxt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand && document.execCommand('copy'); } toast(L.copied); return; }
   const o = e.target.closest('.opt'); if (o && !S.done) pick(+o.dataset.k);
 });
