@@ -229,3 +229,5 @@ footer img{width:26px;height:26px;border-radius:6px;vertical-align:middle;margin
 .rtxt{margin:10px 0 0;background:#f4f6fa;border-radius:8px;padding:10px 12px;font-size:13px;white-space:pre-wrap;font-family:inherit;unicode-bidi:plaintext}
 @media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.trow{grid-template-columns:minmax(0,1fr) auto auto}.tb{display:none}.mtag{display:none}}
+.logo small{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:1000px){.bar-in{flex-wrap:nowrap}.finish{padding:9px 22px}.later{padding:8px 14px}}
