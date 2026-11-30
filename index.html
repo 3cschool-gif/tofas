@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>امتحانات TOFAS · 3C</title>
+<link rel="icon" href="logo3c.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.gate{max-width:520px}
+.gate form{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.gate input{flex:1;min-width:200px;min-height:50px;border:0;border-radius:10px;padding:10px 16px;font:600 20px "Noto Sans Mono",monospace;letter-spacing:2px;text-transform:uppercase;direction:ltr;text-align:center}
+.gate .err{color:#ffb4b4;min-height:24px;margin:8px 0 0;font-size:14px}
+.unlocked{max-width:1180px;margin:-28px auto 30px;padding:0 max(4vw,16px);position:relative}
+.unlocked .term{max-width:560px}
+.lchoose{display:flex;gap:8px;margin:0 0 12px}
+.lchoose button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 18px;min-height:40px;font-weight:700}
+.lchoose button.on{background:var(--bar1);border-color:var(--bar1);color:#fff}
+.other{background:none;border:0;color:#2b5fae;text-decoration:underline;padding:8px 0;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <a class="logo" href="./"><img src="logo3c.png" alt="3C"><span>3C Coding School<small>TOFAS</small></span></a>
+  <div class="sp"></div>
+  <div class="langs" id="langs"><button data-l="ar">عربي</button><button data-l="en">English</button></div>
+</div></header>
+
+<section class="hero"><div class="hero-in">
+  <div class="gate">
+    <h1 id="h1"></h1>
+    <p id="lead"></p>
+    <form id="f" autocomplete="off"><input id="code" maxlength="12" spellcheck="false" aria-label="code"><button class="finish" id="go"></button></form>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="mbar"><i></i><i class="d"></i><i></i><i class="c"></i></div>
+    <div class="mrow">
+      <div><div class="mo"><s></s><pre>let day = "Monday";
+if (day == "Monday") {
+  console.log("Closed");
+}</pre></div><div class="mo sel"><s></s><pre>let day = "Sunday";
+if (day == "Monday") {
+  console.log("Closed");
+} else {
+  console.log("Open");
+}</pre></div><div class="mo"><s></s><pre>console.log(day);</pre></div></div>
+      <div class="mq" id="mq"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="unlocked" id="unlocked" hidden></section>
+<section class="how" id="how"></section>
+<footer><img src="logo3c.png" alt="">© 3C Coding School — جميع الحقوق محفوظة · All rights reserved</footer>
+
+<script>
+{
+const T = {
+  ar:{h1:'امتحانات TOFAS التجريبية', lead:'اكتب كود الامتحان اللي خدته من المدرّس عشان يفتحلك امتحانات ترمك.', go:'دخول', ph:'T1-XXXXXX',
+      bad:'الكود ده مش صحيح. اتأكد منه وجرّب تاني.', wait:'بنفتح الامتحانات…', q:'60 سؤال', m:'95 دقيقة', web:'فيه أسئلة HTML و CSS', f:'نموذج', other:'عندي كود تاني',
+      lang:'لغة الامتحان', x:'آخر 15 سؤال إضافية (Extra) زيادة عن منهج المنصة.', mq:['السؤال 1','حدد البرنامج الذي يقوم بإخراج ما يلي:','Open'],
+      how:[['اختار إجابة','دوس على الاختيار، وتقدر تغيّره في أي وقت.'],['قائمة الأسئلة','من الزرار اللي فوق تقدر تروح لأي سؤال وتشوف اللي اتجاوب.'],['الوقت','لما الـ 95 دقيقة يخلصوا الامتحان بيتسلّم لوحده.'],['النتيجة والشرح','بعد التسليم هتشوف درجتك وليه كل اختيار غلط غلط.']]},
+  en:{h1:'TOFAS practice exams', lead:'Enter the exam code your teacher gave you to open your term\'s exams.', go:'Enter', ph:'T1-XXXXXX',
+      bad:'That code is not correct. Check it and try again.', wait:'Opening the exams…', q:'60 questions', m:'95 minutes', web:'Includes HTML and CSS', f:'Form', other:'I have another code',
+      lang:'Exam language', x:'The last 15 questions are EXTRA, beyond the platform curriculum.', mq:['Question 1','Select the program that outputs the following:','Open'],
+      how:[['Choose an answer','Tap an option. You can change it any time.'],['Question list','The menu at the top takes you to any question and shows what is answered.'],['Time','When the 95 minutes run out the exam is submitted automatically.'],['Score and explanations','After submitting you see your score and why each wrong option is wrong.']]}
+};
+const $ = id => document.getElementById(id);
+let lang = 'ar', B = null, elang = 'ar';
+try { lang = localStorage.getItem('tofas3c-lang') || 'ar'; elang = lang; } catch(e) {}
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function tryCode(code){
+  const list = await (await fetch('d/list.json', {cache:'no-store'})).json();
+  const raw = new TextEncoder().encode(code);
+  const base = await crypto.subtle.importKey('raw', raw, 'PBKDF2', false, ['deriveKey']);
+  for (const name of list) {
+    const E = await (await fetch('d/' + name)).json();
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(E.s), iterations:E.n, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    try { const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(E.i)}, key, b64(E.c)); return JSON.parse(new TextDecoder().decode(pt)); } catch(e) {}
+  }
+  return null;
+}
+function render(){
+  const t = T[lang], r = document.documentElement; r.lang = lang; r.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = lang === 'ar' ? 'امتحانات TOFAS · 3C' : 'TOFAS exams · 3C';
+  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  $('h1').textContent = t.h1; $('lead').textContent = t.lead; $('go').textContent = t.go; $('code').placeholder = t.ph;
+  $('mq').innerHTML = `<b>${t.mq[0]}</b><p style="margin:4px 0 0">${t.mq[1]}</p><div>${t.mq[2]}</div>`;
+  $('how').innerHTML = t.how.map(([a,b]) => `<div><b>${a}</b>${b}</div>`).join('');
+  renderTerm();
+}
+function renderTerm(){
+  if (!B) { $('unlocked').hidden = true; return; }
+  const t = T[lang], ids = Object.keys(B.exams).filter(i => i.split('-')[1] === elang).sort();
+  const web = B.key.startsWith('t'), extra = B.key === 'pyx';
+  $('unlocked').hidden = false;
+  $('unlocked').innerHTML = `<article class="term ${B.key.startsWith('py')?'py':''} ${extra?'x':''}">
+    <h2>${B['name_' + lang] || B.name_ar}</h2><p class="sub">${B.subj}</p>
+    <div class="facts"><span>${t.q}</span><span>${t.m}</span>${web?`<span>${t.web}</span>`:''}</div>${extra?`<p class="xn">${t.x}</p>`:''}
+    <p class="sub" style="margin:0 0 6px">${t.lang}</p>
+    <div class="lchoose"><button data-el="ar" class="${elang==='ar'?'on':''}">عربي</button><button data-el="en" class="${elang==='en'?'on':''}">English</button></div>
+    <div class="forms">${ids.map(i => `<a href="exam.html?id=${i}" data-open="${i}">${t.f} ${i.split('-')[2]}</a>`).join('')}</div>
+    <button class="other" id="other">${t.other}</button></article>`;
+}
+$('langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; elang = lang; try { localStorage.setItem('tofas3c-lang', lang); } catch(e) {} render(); });
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = $('code').value.trim().toUpperCase(); if (!code) return;
+  $('err').textContent = T[lang].wait; $('go').disabled = true;
+  try { B = await tryCode(code); } catch(err) { B = null; }
+  $('go').disabled = false;
+  if (!B) { $('err').textContent = T[lang].bad; return; }
+  $('err').textContent = ''; renderTerm(); $('unlocked').scrollIntoView({behavior:'smooth'});
+});
+$('unlocked').addEventListener('click', e => {
+  const l = e.target.closest('[data-el]'); if (l) { elang = l.dataset.el; renderTerm(); return; }
+  if (e.target.id === 'other') { B = null; $('code').value = ''; renderTerm(); $('code').focus(); return; }
+  const o = e.target.closest('[data-open]');
+  if (o) { try { sessionStorage.setItem('tofas3c-x-' + o.dataset.open, JSON.stringify(B.exams[o.dataset.open])); } catch(err) {} }
+});
+render();
+}
+</script>
+</body>
+</html>
