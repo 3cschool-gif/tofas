@@ -3,15 +3,15 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ZOOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>';
 const T = {
- ar:{list:'قائمة الأسئلة',back:'رجوع',next:'التالي',finish:'إنهاء الاختبار',q:'السؤال',left:'متبقي',min:'دقيقة',not:'غير مُجاب',done:'تمت الإجابة',explain:'عرض شرح الكود',hide:'إخفاء الشرح',
+ ar:{list:'قائمة الأسئلة',back:'رجوع',next:'التالي',finish:'إنهاء الاختبار',q:'السؤال',left:'الوقت',min:'',not:'غير مُجاب',done:'تمت الإجابة',explain:'عرض شرح الكود',hide:'إخفاء الشرح',
      sure:'إنهاء الاختبار؟',unans:n=>n?`لسه فيه ${n} سؤال من غير إجابة.`:'جاوبت على كل الأسئلة.',yes:'إنهاء وتسليم',no:'رجوع للأسئلة',timeup:'الوقت خلص، والاختبار اتسلّم.',
-     res:'نتيجتك',time:'الوقت المستخدم',correct:'صح',wrong:'غلط',skip:'من غير إجابة',all:'كل الأسئلة',onlyWrong:'الغلط بس',retry:'اختبار من جديد',home:'كل الامتحانات',
+     res:'نتيجتك',time:'خلصت في',correct:'صح',wrong:'غلط',skip:'من غير إجابة',all:'كل الأسئلة',onlyWrong:'الغلط بس',retry:'اختبار من جديد',home:'كل الامتحانات',
      your:'إجابتك',right:'الإجابة الصح',answered:'متجاوب',cur:'السؤال الحالي',noans:'مش متجاوب',extra:'✦ إضافي',
      msg:p=>p>=85?'ممتاز! مستواك عالي جدًا.':p>=65?'كويس جدًا، راجع الأسئلة اللي غلطت فيها.':p>=50?'نجحت، بس محتاج مراجعة أكتر.':'محتاج تذاكر تاني وتجرّب.',
      resume:'كمّلنا من مكان ما وقفت.',close:'إغلاق',loading:'جاري التحميل…',err:'الامتحان مقفول',need:'ادخل من الصفحة الرئيسية واكتب كود الامتحان الأول.'},
- en:{list:'Question list',back:'Back',next:'Next',finish:'Finish exam',q:'Question',left:'Remaining',min:'min',not:'Not answered',done:'Answered',explain:'Show code explanation',hide:'Hide explanation',
+ en:{list:'Question list',back:'Back',next:'Next',finish:'Finish exam',q:'Question',left:'Time',min:'',not:'Not answered',done:'Answered',explain:'Show code explanation',hide:'Hide explanation',
      sure:'Finish the exam?',unans:n=>n?`${n} question(s) are still unanswered.`:'You answered every question.',yes:'Finish and submit',no:'Back to questions',timeup:'Time is up. The exam was submitted.',
-     res:'Your result',time:'Time used',correct:'Correct',wrong:'Wrong',skip:'Not answered',all:'All questions',onlyWrong:'Wrong only',retry:'Try again',home:'All exams',
+     res:'Your result',time:'Finished in',correct:'Correct',wrong:'Wrong',skip:'Not answered',all:'All questions',onlyWrong:'Wrong only',retry:'Try again',home:'All exams',
      your:'Your answer',right:'Correct answer',answered:'Answered',cur:'Current',noans:'Not answered',extra:'✦ Extra',
      msg:p=>p>=85?'Excellent! Very strong level.':p>=65?'Very good. Review the questions you missed.':p>=50?'You passed, but more review will help.':'Study a bit more and try again.',
      resume:'Continuing where you stopped.',close:'Close',loading:'Loading…',err:'This exam is locked',need:'Go to the home page and enter your exam code first.'}
@@ -36,15 +36,13 @@ async function init(){
   $('ttl').textContent = D.subj; $('sub').textContent = `${D.name} · ${lang==='ar'?'نموذج':'Form'} ${D.form}`;
   $('menuTxt').textContent = L.list; $('backBtn').textContent = L.back; $('nextBtn').textContent = L.next; $('finishBtn').textContent = L.finish;
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
-  S = (s && !s.done && s.ans && s.ans.length === D.q.length) ? s : {ans: Array(D.q.length).fill(null), cur: 0, left: D.minutes*60, done: false};
-  timer = setInterval(() => { S.left--; tick(); if (S.left <= 0) submit(true); else if (S.left % 5 === 0) save(); }, 1000);
-  tick(); render();
+  S = (s && !s.done && s.ans && s.ans.length === D.q.length && s.el !== undefined) ? s : {ans: Array(D.q.length).fill(null), cur: 0, el: 0, done: false};
+  startClock();
+  render();
 }
-function tick(){
-  const m = Math.max(0, Math.ceil(S.left/60));
-  $('timeVal').textContent = m; $('timeLbl').textContent = L.left; $('timeMin').textContent = L.min;
-  $('timeBox').classList.toggle('low', S.left <= 300);
-}
+const fmtT = s => { const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
+function startClock(){ clearInterval(timer); timer = setInterval(() => { S.el++; tick(); if (S.el % 5 === 0) save(); }, 1000); tick(); }
+function tick(){ $('timeVal').textContent = fmtT(S.el); $('timeLbl').textContent = L.left; $('timeMin').textContent = ''; }
 function topHTML(q){
   if (q.top.t === 'web') return `<div class="target">${q.top.v}</div>`;
   const code = q.top.t === 'code';
@@ -103,7 +101,6 @@ function submit(timeUp){
 }
 function showResult(filter){
   const n = D.q.length, sc = S.res.filter(Boolean).length, pct = Math.round(sc*100/n);
-  const used = D.minutes*60 - Math.max(0, S.left), um = Math.floor(used/60), us = used%60;
   const C = 2*Math.PI*62, col = pct>=65?'#3ddc84':pct>=50?'#f5b301':'#ff6b6b';
   const wrong = S.ans.filter((a,i) => a !== null && !S.res[i]).length, skip = S.ans.filter(a => a === null).length;
   const items = D.q.map((q, i) => {
@@ -119,7 +116,7 @@ function showResult(filter){
   }).join('');
   $('main').innerHTML = `${S.timeUp?`<p class="note">${L.timeup}</p>`:''}
   <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#ffffff26" stroke-width="13"/><circle cx="75" cy="75" r="62" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="72" text-anchor="middle" fill="#fff" font-size="32" font-weight="700">${sc}/${n}</text><text x="75" y="100" text-anchor="middle" fill="#cfe3ea" font-size="18">${pct}%</text></svg>
-  <div><h2>${L.res}</h2><p>${L.msg(pct)}</p><div class="stats"><span>${L.correct}: ${sc}</span><span>${L.wrong}: ${wrong}</span><span>${L.skip}: ${skip}</span><span>${L.time}: ${um}:${String(us).padStart(2,'0')}</span></div>
+  <div><h2>${L.res}</h2><p style="font-size:20px;margin:2px 0">⏱ ${L.time} <b>${fmtT(S.el)}</b></p><p>${L.msg(pct)}</p><div class="stats"><span>${L.correct}: ${sc}</span><span>${L.wrong}: ${wrong}</span><span>${L.skip}: ${skip}</span></div>
   <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="finish" id="retry">${L.retry}</button><a class="arrow back" style="text-decoration:none" href="./">${L.home}</a></div></div></div>
   <div class="filters"><button data-f="all" class="${filter==='all'?'on':''}">${L.all}</button><button data-f="wrong" class="${filter==='wrong'?'on':''}">${L.onlyWrong}</button></div>${items}`;
 }
@@ -132,7 +129,7 @@ $('main').addEventListener('click', e => {
   const z = e.target.closest('[data-zoom]'); if (z) { e.stopPropagation(); if (review) { const art = z.closest('.rq'); if (art) S.cur = +art.id.slice(2); } zoom(z.dataset.zoom); return; }
   const w = e.target.closest('[data-why]'); if (w) { const g = $('g' + w.dataset.why); g.classList.toggle('showwhy'); w.textContent = g.classList.contains('showwhy') ? L.hide : L.explain; return; }
   const f = e.target.closest('[data-f]'); if (f) { showResult(f.dataset.f); return; }
-  if (e.target.id === 'retry') { S = {ans: Array(D.q.length).fill(null), cur: 0, left: D.minutes*60, done: false}; review = false; ['backBtn','nextBtn','finishBtn'].forEach(b => $(b).hidden = false); $('timeBox').hidden = false; $('sep').hidden = false; clearInterval(timer); timer = setInterval(() => { S.left--; tick(); if (S.left <= 0) submit(true); else if (S.left % 5 === 0) save(); }, 1000); tick(); render(); window.scrollTo({top:0}); return; }
+  if (e.target.id === 'retry') { S = {ans: Array(D.q.length).fill(null), cur: 0, el: 0, done: false}; review = false; ['backBtn','nextBtn','finishBtn'].forEach(b => $(b).hidden = false); $('timeBox').hidden = false; $('sep').hidden = false; startClock(); render(); window.scrollTo({top:0}); return; }
   const o = e.target.closest('.opt'); if (o && !review) pick(+o.dataset.k);
 });
 $('main').addEventListener('keydown', e => { const o = e.target.closest('.opt'); if (o && !review && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+o.dataset.k); } });
