@@ -68,7 +68,7 @@ pre,code,.mono{font-family:"Noto Sans Mono","Noto Sans Arabic",ui-monospace,mono
 .opt.sel .radio{border-color:#1b5fa8;background:radial-gradient(circle,#1b5fa8 0 42%,#fff 46%)}
 .opt .body{flex:1;background:#fff;position:relative;padding:10px 56px 10px 14px;margin:0;border-start-start-radius:0}
 [dir=rtl] .opt{flex-direction:row}
-.opt .body pre{margin:0;direction:ltr;text-align:left;white-space:pre;overflow-x:auto;font-size:15px;line-height:1.5;color:#111}
+.opt .body pre{margin:0;direction:ltr;text-align:left;white-space:pre;overflow:hidden;font-size:15px;line-height:1.5;color:#111}
 .opt .body pre.out{white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}
 [dir=rtl] .opt .body pre.out{direction:rtl}
 .opt .body .zoom{top:6px;inset-inline-end:auto;right:6px}
@@ -76,7 +76,7 @@ pre,code,.mono{font-family:"Noto Sans Mono","Noto Sans Arabic",ui-monospace,mono
 .opt.sel{border-color:#1b5fa8}
 .why{display:none;padding:8px 14px 10px;font-size:14px;background:#fff8f7;border-top:1px dashed #e6b8b5;color:#5a2b28}
 .reslbl{font-size:13px;color:#7a3b37;margin-top:6px}
-.resbox{margin:4px 0 0;background:#1d2235;color:#e7eaf3;border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.5;white-space:pre;overflow-x:auto;unicode-bidi:plaintext;text-align:start}
+.resbox{margin:4px 0 0;background:#1d2235;color:#e7eaf3;border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.5;white-space:pre;overflow:hidden;unicode-bidi:plaintext;text-align:start}
 [dir=rtl] .resbox{direction:rtl;text-align:right}
 bdi{unicode-bidi:isolate}
 .review .opt{cursor:default}
@@ -231,3 +231,15 @@ footer img{width:26px;height:26px;border-radius:6px;vertical-align:middle;margin
 @media(max-width:640px){.trow{grid-template-columns:minmax(0,1fr) auto auto}.tb{display:none}.mtag{display:none}}
 .logo small{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:1000px){.bar-in{flex-wrap:nowrap}.finish{padding:9px 22px}.later{padding:8px 14px}}
+
+/* per-question layouts: no horizontal scrolling */
+.qgrid,[dir=rtl] .qgrid{grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr)}
+.qgrid.L-short,[dir=rtl] .qgrid.L-short{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.qgrid.L-stack,[dir=rtl] .qgrid.L-stack{grid-template-columns:minmax(0,1fr)}
+.qgrid.L-stack .qpanel{position:static;order:0!important}.qgrid.L-stack .opts{order:1!important}
+.opts.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.target pre.code{white-space:pre;overflow:hidden}
+pre.wrap{white-space:pre-wrap!important;overflow-wrap:anywhere}
+.qpanel{padding:16px 18px}
+.opt .body{padding:10px 50px 10px 12px}
+@media(max-width:640px){.opts.g2{grid-template-columns:minmax(0,1fr)}}

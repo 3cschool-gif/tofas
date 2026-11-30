@@ -114,10 +114,25 @@ function explainHTML(q, k, a){
   };
   const others = q.o.map((_, j) => j).filter(j => j !== k.a && j !== a);
   const head = a === k.a ? `<div class="xok">✓ ${L.okMsg(k.a+1)}</div>` : a === null ? `<div class="xskip">${L.skipMsg(k.a+1)}</div>` : `<div class="xbad">✗ ${L.badMsg(a+1, k.a+1)}</div>` + item(a, true);
-  return `<div class="xpl"><h3>${L.xTitle}</h3>${head}${others.length ? `<details class="xmore" ${a === k.a ? 'open' : ''}><summary>${L.others(others.length)}</summary>${others.map(j => item(j, false)).join('')}</details>` : ''}</div>`;
+  return `<div class="xpl"><h3>${L.xTitle}</h3>${head}${others.length ? `<details class="xmore" ontoggle="this.open&&window.dispatchEvent(new Event('resize'))" ${a === k.a ? 'open' : ''}><summary>${L.others(others.length)}</summary>${others.map(j => item(j, false)).join('')}</details>` : ''}</div>`;
 }
 function markedOpts(q, k, a){
   return q.o.map((_, j) => optHTML(q, j, j === k.a ? 'right' : (j === a ? 'wrong' : ''), j === k.a ? `<small class="otag ok">${L.rightShort}</small>` : j === a ? `<small class="otag bad">${L.yourShort}</small>` : '')).join('');
+}
+function layout(q){
+  const lines = q.o.join('\n').split('\n'), maxLen = Math.max(...lines.map(l => l.length)), rows = Math.max(...q.o.map(o => o.split('\n').length));
+  const tl = q.top.t === 'code' ? Math.max(...q.top.v.split('\n').map(l => l.length)) : 0;
+  if (maxLen <= 28 && rows <= 7) return {g: 'L-short', o: 'g2'};
+  if (maxLen > 58 || tl > 58) return {g: 'L-stack', o: maxLen <= 40 ? 'g2' : ''};
+  return {g: 'L-wide', o: ''};
+}
+function fit(){
+  requestAnimationFrame(() => document.querySelectorAll('.opt .body pre, .target pre, .resbox').forEach(p => {
+    p.style.fontSize = ''; p.classList.remove('wrap');
+    let fs = parseFloat(getComputedStyle(p).fontSize);
+    while (p.scrollWidth > p.clientWidth + 1 && fs > 11.5) { fs -= 0.5; p.style.fontSize = fs + 'px'; }
+    if (p.scrollWidth > p.clientWidth + 1) p.classList.add('wrap');
+  }));
 }
 function render(){
   const n = S.cur, q = Q(n), locked = S.locked[n];
@@ -126,11 +141,14 @@ function render(){
   const fl = `<button class="flag ${S.flags[n]?'on':''}" data-flag aria-pressed="${S.flags[n]}">${FLAG}<span>${S.flags[n] ? L.unflag : L.flag}</span></button>`;
   if (locked) {
     const k = K(n), a = S.ans[n];
-    $('main').innerHTML = `<div class="qgrid review showwhy">${qPanel(q, n, fl, explainHTML(q, k, a))}<section class="opts">${markedOpts(q, k, a)}</section></div>`;
+    const ly = layout(q);
+    $('main').innerHTML = `<div class="qgrid review showwhy ${ly.g}">${qPanel(q, n, fl, explainHTML(q, k, a))}<section class="opts ${ly.o}">${markedOpts(q, k, a)}</section></div>`;
   } else {
     const chk = S.mode !== 'exam' && S.ans[n] !== null ? `<button class="finish chk" data-check>${L.check}</button>` : '';
-    $('main').innerHTML = `<div class="qgrid">${qPanel(q, n, fl, chk)}<section class="opts" role="radiogroup">${q.o.map((_, j) => optHTML(q, j, S.ans[n]===j?'sel':'')).join('')}</section></div>`;
+    const ly = layout(q);
+    $('main').innerHTML = `<div class="qgrid ${ly.g}">${qPanel(q, n, fl, chk)}<section class="opts ${ly.o}" role="radiogroup">${q.o.map((_, j) => optHTML(q, j, S.ans[n]===j?'sel':'')).join('')}</section></div>`;
   }
+  fit();
 }
 function go(n){ if (n < 0 || n >= S.V.length) return; S.cur = n; save(); render(); window.scrollTo({top:0}); }
 function pick(j){ if (S.locked[S.cur]) return; S.ans[S.cur] = j; save(); render(); }
@@ -196,7 +214,7 @@ function showResult(filter){
     if (filter === 'wrong' && st === 'ok') return '';
     const btn = `<button class="explain" data-why="${k}">${st === 'ok' ? L.explain : L.hide}</button>`;
     return `<article class="rq" id="rq${k}"><p class="rhead"><span>${L.q} ${k+1}</span><span class="pill ${st}">${st==='ok'?L.correct:st==='bad'?L.wrong:L.skip}</span><span class="pill lv">${kk.l}${kk.tp?' · '+kk.tp:''}</span>${S.flags[k]?`<span class="pill fl">${L.flagged}</span>`:''}</p>
-      <div class="qgrid review ${st!=='ok'?'showwhy':''}" id="g${k}">${qPanel(q, k, btn, explainHTML(q, kk, a))}<section class="opts">${markedOpts(q, kk, a)}</section></div></article>`;
+      <div class="qgrid review ${st!=='ok'?'showwhy':''} ${layout(q).g}" id="g${k}">${qPanel(q, k, btn, explainHTML(q, kk, a))}<section class="opts ${layout(q).o}">${markedOpts(q, kk, a)}</section></div></article>`;
   }).join('');
   let name = ''; try { name = localStorage.getItem('tofas3c-name') || ''; } catch(e) {}
   $('main').innerHTML = `
@@ -211,6 +229,7 @@ function showResult(filter){
       <pre class="rtxt" id="rtxt"></pre>${wrongIdx.length ? `<p class="small" style="margin-top:10px">${L.redoNote}</p>` : ''}</section>
   </div>
   <div class="filters"><button data-f="all" class="${filter==='all'?'on':''}">${L.all}</button><button data-f="wrong" class="${filter==='wrong'?'on':''}">${L.onlyWrong}</button></div>${items}`;
+  fit();
   S.weakTxt = weak.map(t => t.t).slice(0, 4).join(D.lang === 'ar' ? '، ' : ', ');
   updShare();
 }
@@ -233,7 +252,7 @@ $('main').addEventListener('click', async e => {
   const z = e.target.closest('[data-zoom]'); if (z) { e.stopPropagation(); const art = z.closest('.rq'); zoom(art ? +art.id.slice(2) : S.cur, z.dataset.zoom); return; }
   if (e.target.closest('[data-flag]')) { S.flags[S.cur] = !S.flags[S.cur]; save(); render(); return; }
   if (e.target.closest('[data-check]')) { check(); return; }
-  const w = e.target.closest('[data-why]'); if (w) { const g = $('g' + w.dataset.why); g.classList.toggle('showwhy'); w.textContent = g.classList.contains('showwhy') ? L.hide : L.explain; return; }
+  const w = e.target.closest('[data-why]'); if (w) { const g = $('g' + w.dataset.why); g.classList.toggle('showwhy'); w.textContent = g.classList.contains('showwhy') ? L.hide : L.explain; fit(); return; }
   const f = e.target.closest('[data-f]'); if (f) { showResult(f.dataset.f); return; }
   if (e.target.id === 'redo') { const idx = S.V.map((v, k) => k).filter(k => !S.res[k]).map(k => S.V[k].i); S = fresh('retry', idx, true); start(false); window.scrollTo({top:0}); return; }
   if (e.target.id === 'retry') { chooseMode(); window.scrollTo({top:0}); return; }
@@ -254,5 +273,7 @@ document.addEventListener('keydown', e => {
   const fwd = D.lang === 'ar' ? 'ArrowLeft' : 'ArrowRight', bk = D.lang === 'ar' ? 'ArrowRight' : 'ArrowLeft';
   if (e.key === fwd) go(S.cur + 1); if (e.key === bk) go(S.cur - 1);
 });
+window.addEventListener('resize', () => { clearTimeout(window.__f); window.__f = setTimeout(fit, 150); });
+if (document.fonts) document.fonts.ready.then(fit);
 init();
 }
