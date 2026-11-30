@@ -57,9 +57,8 @@ function K(n){
 function fresh(mode, idx, shuf){ const V = idx.map(i => ({i, p: shuf ? shuffle(D.q[i].o.map((_, j) => j)) : null})); return {mode, V, ans: V.map(() => null), locked: V.map(() => false), flags: V.map(() => false), cur: 0, el: 0, done: false}; }
 
 async function init(){
-  const lang = id.split('-')[1] === 'en' ? 'en' : 'ar'; const r = document.documentElement; r.lang = lang; r.dir = lang === 'ar' ? 'rtl' : 'ltr'; L = T[lang];
-  $('main').innerHTML = `<p>${L.loading}</p>`;
   try { D = JSON.parse(sessionStorage.getItem('tofas3c-x-' + id)); } catch(e) { D = null; }
+  const lang = (D && D.lang) ? D.lang : (/-en(-|$)/.test(id) ? 'en' : 'ar'); const r = document.documentElement; r.lang = lang; r.dir = lang === 'ar' ? 'rtl' : 'ltr'; L = T[lang];
   if (!D || !D.q) { $('main').innerHTML = `<div class="qpanel" style="position:static;max-width:560px"><h2 style="margin-top:0">${L.err}</h2><p>${L.need}</p><a class="finish" style="display:inline-block;text-decoration:none" href="./">${L.home}</a></div>`; bar(false); $('timeBox').hidden = true; $('sep').hidden = true; return; }
   document.title = `TOFAS · ${D.subj} · ${D.name}`;
   $('ttl').textContent = D.subj; $('sub').textContent = `${D.name} · ${lang==='ar'?'نموذج':'Form'} ${D.form}`;

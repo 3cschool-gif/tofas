@@ -57,12 +57,11 @@ function K(n){
 function fresh(mode, idx, shuf){ const V = idx.map(i => ({i, p: shuf ? shuffle(D.q[i].o.map((_, j) => j)) : null})); return {mode, V, ans: V.map(() => null), locked: V.map(() => false), flags: V.map(() => false), cur: 0, el: 0, done: false}; }
 
 async function init(){
-  const lang = id.split('-')[1] === 'en' ? 'en' : 'ar'; const r = document.documentElement; r.lang = lang; r.dir = lang === 'ar' ? 'rtl' : 'ltr'; L = T[lang];
-  $('main').innerHTML = `<p>${L.loading}</p>`;
   try { D = JSON.parse(sessionStorage.getItem('tofas3c-x-' + id)); } catch(e) { D = null; }
+  const lang = (D && D.lang) ? D.lang : (/-en(-|$)/.test(id) ? 'en' : 'ar'); const r = document.documentElement; r.lang = lang; r.dir = lang === 'ar' ? 'rtl' : 'ltr'; L = T[lang];
   if (!D || !D.q) { $('main').innerHTML = `<div class="qpanel" style="position:static;max-width:560px"><h2 style="margin-top:0">${L.err}</h2><p>${L.need}</p><a class="finish" style="display:inline-block;text-decoration:none" href="./">${L.home}</a></div>`; bar(false); $('timeBox').hidden = true; $('sep').hidden = true; return; }
   document.title = `TOFAS · ${D.subj} · ${D.name}`;
-  $('ttl').textContent = D.subj; $('sub').textContent = D.practice ? `${lang==='ar'?'تدريب':'Practice'} ${D.form} · ${lang==='ar'?'الفصول':'Ch.'} \u2066${D.ch}\u2069` : `${D.name} · ${lang==='ar'?'نموذج':'Form'} ${D.form}`;
+  $('ttl').textContent = D.subj; $('sub').textContent = D.practice ? `${lang==='ar'?'تدريب':'Practice'} ${D.form} · ${D.extra ? (lang==='ar'?'✦ إضافي':'✦ Extra') : (lang==='ar'?'الفصول':'Ch.') + ' \u2066' + D.ch + '\u2069'}` : `${D.name} · ${lang==='ar'?'نموذج':'Form'} ${D.form}`;
   if (D.practice) { L.finish = lang === 'ar' ? 'إنهاء التدريب' : 'Finish practice'; L.retry = lang === 'ar' ? 'تدريب من جديد' : 'Practice again'; L.home = lang === 'ar' ? 'كل التدريبات' : 'All practice sets'; L.sure = lang === 'ar' ? 'إنهاء التدريب؟' : 'Finish this practice?'; }
   $('menuTxt').textContent = L.list; $('backBtn').textContent = L.back; $('nextBtn').textContent = L.next; $('finishBtn').textContent = L.finish; $('laterBtn').textContent = L.later;
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
@@ -262,7 +261,7 @@ function showResult(filter){
 }
 function shareText(){
   const n = S.V.length, sc = S.res.filter(Boolean).length;
-  return L.rt({name: ($('nm') && $('nm').value.trim()) || '', exam: D.practice ? `${D.subj} · ${D.name} · ${D.lang==='ar'?'تدريب':'Practice'} ${D.form} (${D.lang==='ar'?'الفصول':'Ch.'} \u2066${D.ch}\u2069)` : `${D.subj} · ${D.name} · ${D.lang==='ar'?'نموذج':'Form'} ${D.form}${S.mode==='retry'?' · '+L.retryM:S.mode==='practice'?' · '+L.practice:''}`, sc, n, pct: Math.round(sc*100/n), time: fmtT(S.el), weak: S.weakTxt});
+  return L.rt({name: ($('nm') && $('nm').value.trim()) || '', exam: D.practice ? `${D.subj} · ${D.name} · ${D.lang==='ar'?'تدريب':'Practice'} ${D.form} (${D.extra ? (D.lang==='ar'?'إضافي':'Extra') : (D.lang==='ar'?'الفصول':'Ch.') + ' \u2066' + D.ch + '\u2069'})` : `${D.subj} · ${D.name} · ${D.lang==='ar'?'نموذج':'Form'} ${D.form}${S.mode==='retry'?' · '+L.retryM:S.mode==='practice'?' · '+L.practice:''}`, sc, n, pct: Math.round(sc*100/n), time: fmtT(S.el), weak: S.weakTxt});
 }
 function updShare(){ const t = shareText(); $('rtxt').textContent = t; $('waRes').href = 'https://wa.me/?text=' + encodeURIComponent(t); }
 // events

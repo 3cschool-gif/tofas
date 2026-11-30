@@ -7,7 +7,7 @@
 <link rel="icon" href="logo3c.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1796036517">
+<link rel="stylesheet" href="style.css?v=1796038380">
 <style>
 .gate{max-width:520px}
 .gate form{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -23,6 +23,7 @@
 .ulist{display:grid;gap:10px;margin-top:6px}
 .unit{display:flex;align-items:center;gap:14px;background:#f4f6fa;border:1.5px solid #e1e6ef;border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink);min-height:60px}
 .unit:hover{border-color:var(--cy)}
+.un.x{background:#f5b301;color:#2b1d00}
 .un{flex:none;width:36px;height:36px;border-radius:50%;background:var(--bar1);color:#fff;display:grid;place-items:center;font-weight:700}
 .ut{flex:1;display:grid}.ut small{color:var(--mut);font-size:13px}
 .ub em{font-style:normal;font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;background:#fff3cc;color:#7a5a00;white-space:nowrap}
@@ -71,12 +72,12 @@ const T = {
       bad:'الكود ده مش صحيح. اتأكد منه وجرّب تاني.', wait:'بنفتح التدريبات…', q:'60 سؤال', m:'الوقت مفتوح', web:'فيه أسئلة HTML و CSS', f:'نموذج', other:'عندي كود تاني',cont:'كمّل',saved:'اتحفظ مكانك. تقدر تكمّل الامتحان في أي وقت من نفس الجهاز ونفس المتصفح.',
       lang:'لغة الامتحان', x:'آخر 15 سؤال إضافية (Extra) زيادة عن منهج المنصة.', mq:['السؤال 1','حدد البرنامج الذي يقوم بإخراج ما يلي:','Open'],
       how:[['اختار وتحقق','اختار إجابة ودوس «تحقق من إجابتك»، هتعرف على طول صح ولا غلط وليه.'],['بالترتيب','كل تدريب على فصول معينة، والأسئلة بتبدأ سهلة وبتصعب.'],['أحسن نتيجة','جنب كل تدريب بتظهر أحسن درجة جبتها، عشان تعرف كمّلت فين.'],['حل الغلط تاني','في الآخر تقدر تعيد الأسئلة اللي غلطت فيها بس.']],
-      units:'التدريبات', ch:'الفصول', q15:'15 سؤال', best:'أحسن نتيجة', startU:'ابدأ', web:'HTML و CSS'},
+      units:'التدريبات', xtra:'إضافي (زيادة عن المنهج)', ch:'الفصول', q15:'15 سؤال', best:'أحسن نتيجة', startU:'ابدأ', web:'HTML و CSS'},
   en:{h1:'TOFAS chapter practice', lead:'Practice each part of the course as you go, with TOFAS-style questions. Enter the practice code your teacher gave you.', go:'Enter', ph:'TR-T1-XXXXX',
       bad:'That code is not correct. Check it and try again.', wait:'Opening the practice sets…', q:'60 questions', m:'No time limit', web:'Includes HTML and CSS', f:'Form', other:'I have another code',cont:'continue',saved:'Your progress is saved. You can continue any time on this device and browser.',
       lang:'Exam language', x:'The last 15 questions are EXTRA, beyond the platform curriculum.', mq:['Question 1','Select the program that outputs the following:','Open'],
       how:[['Choose and check','Pick an answer and press “Check answer” to see right away if it is correct and why.'],['Step by step','Each set covers certain chapters, and the questions go from easy to hard.'],['Best score','Each set shows your best score so you know where you stopped.'],['Redo mistakes','At the end you can redo only the questions you got wrong.']],
-      units:'Practice sets', ch:'Chapters', q15:'15 questions', best:'Best score', startU:'Start', web:'HTML and CSS'}
+      units:'Practice sets', xtra:'Extra (beyond the curriculum)', ch:'Chapters', q15:'15 questions', best:'Best score', startU:'Start', web:'HTML and CSS'}
 };
 const $ = id => document.getElementById(id);
 let lang = 'ar', B = null, elang = 'ar';
@@ -108,12 +109,12 @@ function renderTerm(){
   if (!B) { $('unlocked').hidden = true; return; }
   const t = T[lang];
   $('unlocked').hidden = false;
-  $('unlocked').innerHTML = `<article class="term wide ${B.key === 'py' ? 'py' : ''}">
+  $('unlocked').innerHTML = `<article class="term wide ${B.key.startsWith('py') ? 'py' : ''}">
     <h2>${B['name_' + lang]}</h2><p class="sub">${B.subj} · ${t.units}: ${B.units.length}</p>
     <p class="sub" style="margin:0 0 6px">${t.lang}</p>
     <div class="lchoose"><button data-el="ar" class="${elang==='ar'?'on':''}">عربي</button><button data-el="en" class="${elang==='en'?'on':''}">English</button></div>
     <div class="ulist">${B.units.map(u => { const id = `${B.key}-${u.id}-${elang}`, b = best(id), p = prog(id);
-      return `<a class="unit" href="exam.html?id=${id}" data-open="${id}"><span class="un">${u.n}</span><span class="ut"><b>${elang === 'ar' ? u.ar : u.en}</b><small>${t.ch} <bdi dir="ltr">${u.ch}</bdi> · ${t.q15}${u.web ? ' · ' + t.web : ''}</small></span><span class="ub">${p ? `<em>${t.cont} ${p}</em>` : b !== '' ? `<em class="${+b >= 12 ? 'g' : ''}">${t.best}: ${b}/15</em>` : `<em class="s">${t.startU}</em>`}</span></a>`; }).join('')}</div>
+      return `<a class="unit" href="exam.html?id=${id}" data-open="${id}"><span class="un${u.extra ? ' x' : ''}">${u.n}</span><span class="ut"><b>${elang === 'ar' ? u.ar : u.en}</b><small>${u.extra ? '✦ ' + t.xtra : t.ch + ' <bdi dir="ltr">' + u.ch + '</bdi>'} · ${t.q15}${u.web ? ' · ' + t.web : ''}</small></span><span class="ub">${p ? `<em>${t.cont} ${p}</em>` : b !== '' ? `<em class="${+b >= 12 ? 'g' : ''}">${t.best}: ${b}/15</em>` : `<em class="s">${t.startU}</em>`}</span></a>`; }).join('')}</div>
     <button class="other" id="other">${t.other}</button></article>`;
 }
 $('langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; elang = lang; try { localStorage.setItem('tofas3c-lang', lang); } catch(e) {} render(); });
