@@ -120,11 +120,8 @@ function markedOpts(q, k, a){
   return q.o.map((_, j) => optHTML(q, j, j === k.a ? 'right' : (j === a ? 'wrong' : ''), j === k.a ? `<small class="otag ok">${L.rightShort}</small>` : j === a ? `<small class="otag bad">${L.yourShort}</small>` : '')).join('');
 }
 function layout(q){
-  const lines = q.o.join('\n').split('\n'), maxLen = Math.max(...lines.map(l => l.length)), rows = Math.max(...q.o.map(o => o.split('\n').length));
-  const tl = q.top.t === 'code' ? Math.max(...q.top.v.split('\n').map(l => l.length)) : 0;
-  if (maxLen <= 28 && rows <= 7) return {g: 'L-short', o: 'g2'};
-  if (maxLen > 58 || tl > 58) return {g: 'L-stack', o: maxLen <= 40 ? 'g2' : ''};
-  return {g: 'L-wide', o: ''};
+  const maxLen = Math.max(...q.o.join('\n').split('\n').map(l => l.length));
+  return {g: maxLen <= 30 ? 'L-short' : 'L-wide', o: ''};
 }
 function fit(){
   requestAnimationFrame(() => document.querySelectorAll('.opt .body pre, .target pre, .resbox').forEach(p => {

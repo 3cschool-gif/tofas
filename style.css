@@ -233,7 +233,7 @@ footer img{width:26px;height:26px;border-radius:6px;vertical-align:middle;margin
 @media(min-width:1000px){.bar-in{flex-wrap:nowrap}.finish{padding:9px 22px}.later{padding:8px 14px}}
 
 /* per-question layouts: no horizontal scrolling */
-.qgrid,[dir=rtl] .qgrid{grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr)}
+.qgrid,[dir=rtl] .qgrid{grid-template-columns:minmax(0,.72fr) minmax(0,1.6fr)}
 .qgrid.L-short,[dir=rtl] .qgrid.L-short{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
 .qgrid.L-stack,[dir=rtl] .qgrid.L-stack{grid-template-columns:minmax(0,1fr)}
 .qgrid.L-stack .qpanel{position:static;order:0!important}.qgrid.L-stack .opts{order:1!important}
