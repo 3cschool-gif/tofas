@@ -47,6 +47,13 @@ textarea{width:100%;min-height:140px;font:inherit;line-height:2.1;border:0;backg
 .opts input{width:19px;height:19px;accent-color:#002536;flex:none}
 .bank{border:1.5px solid #111;border-radius:6px;padding:6px 12px;margin:4px 0 12px;text-align:center;font-weight:700;line-height:2}
 .bank span+span::before{content:" - ";font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips label{position:relative;border:1.5px solid #9aa3ad;border-radius:999px;padding:4px 14px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer;font:15px/1.4 "Noto Sans Arabic","Noto Sans",sans-serif;background:#fff}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips label:hover{border-color:#002536}
+.chips label:has(input:checked){background:#002536;border-color:#002536;color:#fff}
+.chips label:has(input:focus-visible){outline:3px solid #41c4d8}
+.chips label.ok{background:#1f9d55!important;border-color:#1f9d55;color:#fff}.chips label.no{background:#d64541!important;border-color:#d64541;color:#fff}
 select.pick{font:inherit;font-size:16px;border:0;border-bottom:1.5px dotted #111;background:#f6f7f9;color:#111;min-height:38px;max-width:100%;padding:0 6px;border-radius:4px 4px 0 0}
 .end{text-align:center;margin:34px 0 0;font-weight:700}
 .ok{background:#1f9d5522!important}.no{background:#d6454122!important}
@@ -84,7 +91,7 @@ const T = {
   sch:'3C Coding School', subj:'البرمجة والذكاء الاصطناعي', grade:'الصف الأول الثانوي · الفصل الدراسي الأول',
   nq:'عدد الأسئلة', marks:'الدرجة الكلية', time:'الزمن: مفتوح', student:'اسم الطالب:',
   legend:'جنب كل سؤال مكتوب مصدره، علشان تعرف الأسئلة اللي جت قبل كده في تقييمات الوزارة والنماذج.',
-  S:{essay:'أولًا: أجب عن الأسئلة الآتية:', tf:'ثانيًا: ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخطأ مع تصحيح الخطأ:', mcq:'ثالثًا: اختر الإجابة الصحيحة:', bank:'رابعًا: ضع المصطلح المناسب من بين القوسين أمام كل عبارة:'},
+  S:{essay:'أولًا: أجب عن الأسئلة الآتية:', tf:'ثانيًا: ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخطأ مع تصحيح الخطأ:', mcq:'ثالثًا: اختر الإجابة الصحيحة:', bank:'رابعًا: اختر المصطلح المناسب لكل عبارة:'},
   bankN:n=>`المجموعة ${n}`, mark:n=>n===1?'(درجة واحدة)':n===2?'(درجتان)':n<=10?`(${n} درجات)`:`(${n} درجة)`, end:'انتهت الأسئلة · مع تمنياتنا بالتوفيق',
   fix:'التصحيح:', pick:'اختر…', submit:'تسليم الورقة', answered:(a,b)=>`جاوبت ${a} من ${b}`,
   right:'إجابة صحيحة', wrong:a=>`الإجابة الصحيحة: ${a}`, skipped:a=>`مجاوبتش. الإجابة الصحيحة: ${a}`, T:'✓ صحيحة', F:'✗ خطأ', modelFix:'التصحيح النموذجي:',
@@ -96,7 +103,7 @@ const T = {
   sch:'3C Coding School', subj:'Programming and Artificial Intelligence', grade:'Grade 10 · First Term',
   nq:'Questions', marks:'Total marks', time:'Time: open', student:'Student name:',
   legend:'Each question shows its source, so you can see which ones already came in ministry assessments and mock exams.',
-  S:{essay:'First: Answer the following questions:', tf:'Second: Put (✓) for the correct statement and (✗) for the wrong one, and correct the wrong one:', mcq:'Third: Choose the correct answer:', bank:'Fourth: Write the suitable term from the brackets for each statement:'},
+  S:{essay:'First: Answer the following questions:', tf:'Second: Put (✓) for the correct statement and (✗) for the wrong one, and correct the wrong one:', mcq:'Third: Choose the correct answer:', bank:'Fourth: Choose the suitable term for each statement:'},
   bankN:n=>`Group ${n}`, mark:n=>n===1?'(1 mark)':`(${n} marks)`, end:'End of questions · Good luck',
   fix:'Correction:', pick:'Choose…', submit:'Submit paper', answered:(a,b)=>`Answered ${a} of ${b}`,
   right:'Correct', wrong:a=>`Correct answer: ${a}`, skipped:a=>`Not answered. Correct answer: ${a}`, T:'✓ True', F:'✗ False', modelFix:'Model correction:',
@@ -131,7 +138,7 @@ function paper(){
   S.sections.forEach((s, si) => {
     const sm = s.items.reduce((a, it) => a + marksOf(s, it), 0);
     h += `<div class="qh"><h2>${t.S[s.k]}</h2><span class="mk">${t.mark(sm)}</span></div>`;
-    if (s.k === 'bank') h += s.groups.map((g, gi) => `${s.groups.length > 1 ? `<p style="margin:12px 0 0;font-weight:700">${t.bankN(NUM(gi + 1))}</p>` : ''}<div class="bank">( ${g.words.map(w => `<span>${esc(tx(w))}</span>`).join('')} )</div><ol class="items" start="${g.from + 1}">${g.items.map((it, j) => item(s, si, it, g.from + j, g)).join('')}</ol>`).join('');
+    if (s.k === 'bank') h += s.groups.map((g, gi) => `${s.groups.length > 1 ? `<p style="margin:12px 0 0;font-weight:700">${t.bankN(NUM(gi + 1))}</p>` : ''}<ol class="items" start="${g.from + 1}">${g.items.map((it, j) => item(s, si, it, g.from + j, g)).join('')}</ol>`).join('');
     else h += `<ol class="items">${s.items.map((it, ii) => item(s, si, it, ii)).join('')}</ol>`;
   });
   return h + `<p class="end">${t.end}</p>`;
@@ -150,7 +157,7 @@ function item(s, si, it, ii, g){
   }
   // bank
   const fb = st.done ? (a === undefined || a === '' ? `<div class="fb r">${esc(t.skipped(tx(g.words[it.a])))}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${esc(t.wrong(tx(g.words[it.a])))}</div>`) : '';
-  return `<li data-k="${k}">${esc(tx(it.q))}${noteLine(it)}${srcLine(it)}<div><select class="pick ${st.done ? (a !== undefined && +a === it.a ? 'ok' : 'no') : ''}" data-in="${k}" ${dis} aria-label="term"><option value="">${t.pick}</option>${g.words.map((w, j) => `<option value="${j}" ${a===String(j)?'selected':''}>${esc(tx(w))}</option>`).join('')}</select></div>${fb}</li>`;
+  return `<li data-k="${k}">${esc(tx(it.q))}${noteLine(it)}${srcLine(it)}<div class="chips">${g.words.map((w, j) => `<label class="${st.done ? (j === it.a ? 'ok' : (a !== undefined && a !== '' && +a === j ? 'no' : '')) : ''}"><input type="radio" name="r${k}" value="${j}" data-in="${k}" ${a===String(j)?'checked':''} ${dis}>${esc(tx(w))}</label>`).join('')}</div>${fb}</li>`;
 }
 function essayModel(k, it){
   const t = T[lang], sel = st.self[k] || [];
