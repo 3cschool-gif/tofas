@@ -125,6 +125,7 @@ const items = () => S.sections.flatMap((s, si) => s.items.map((it, ii) => ({s, s
 const countAns = () => items().filter(({s, k}) => s.k === 'essay' ? (st.ans[k] || '').trim() : st.ans[k] !== undefined && st.ans[k] !== '').length;
 const marksOf = (s, it) => s.k === 'essay' ? it.pts.length : 1;
 function srcLine(it){
+  return '';  // sources are kept in the data but not shown to students
   const t = T[lang]; if (!it.src || !it.src.length) return '';
   const names = [...new Set(it.src.map(c => c.startsWith('B') ? t.src.B + (c.length > 1 ? ` (${t.lesson} ${c[1]}-${c.slice(2)})` : '') : t.src[c] || c))];
   return `<span class="src">${t.srcL} ${names.map(esc).join(' · ')}</span>`;
@@ -134,7 +135,7 @@ function paper(){
   const t = T[lang], all = items(), tot = all.reduce((a, x) => a + marksOf(x.s, x.it), 0);
   let h = `<div class="ph"><div><p><b>${t.sch}</b></p><p>3C Practice Hub</p></div><div class="c"><img src="logo3c.png" alt="">${esc(tx(S.title))}</div><div><p><b>${t.subj}</b></p><p>${t.grade}</p></div></div>
     <div class="meta"><span>${t.nq}: ${NUM(all.length)}</span><span>${t.marks}: ${NUM(tot)}</span><span>${t.time}</span></div>
-    <div class="name"><span>${t.student}</span><input id="nm" aria-label="name" value="${esc(st.name || '')}"></div><p class="legend">${t.legend}</p>`;
+    <div class="name"><span>${t.student}</span><input id="nm" aria-label="name" value="${esc(st.name || '')}"></div>`;
   S.sections.forEach((s, si) => {
     const sm = s.items.reduce((a, it) => a + marksOf(s, it), 0);
     h += `<div class="qh"><h2>${t.S[s.k]}</h2><span class="mk">${t.mark(sm)}</span></div>`;
