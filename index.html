@@ -3,130 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>امتحانات TOFAS · 3C</title>
+<title>3C Practice Hub</title>
 <link rel="icon" href="logo3c.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1796038380">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hub.css?v=2">
 <style>
-.gate{max-width:520px}
-.gate form{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-.gate input{flex:1;min-width:200px;min-height:50px;border:0;border-radius:10px;padding:10px 16px;font:600 20px "Noto Sans Mono",monospace;letter-spacing:2px;text-transform:uppercase;direction:ltr;text-align:center}
-.gate .err{color:#ffb4b4;min-height:24px;margin:8px 0 0;font-size:14px}
-.unlocked{max-width:1180px;margin:-28px auto 30px;padding:0 max(4vw,16px);position:relative}
-.unlocked .term{max-width:560px}
-.lchoose{display:flex;gap:8px;margin:0 0 12px}
-.lchoose button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 18px;min-height:40px;font-weight:700}
-.lchoose button.on{background:var(--bar1);border-color:var(--bar1);color:#fff}
-.other{background:none;border:0;color:#2b5fae;text-decoration:underline;padding:8px 0;margin-top:8px}
+.gate{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;background:linear-gradient(270deg,var(--b1),var(--b2));color:#fff;border-radius:24px;padding:clamp(24px,5vw,56px)}
+[dir=ltr] .gate{background:linear-gradient(90deg,var(--b1),var(--b2))}
+.gate .lead{color:#cfe6ee}
+.gate form{display:flex;gap:10px;flex-wrap:wrap}
+.gate input{flex:1;min-width:200px;font:600 18px "Noto Sans",monospace;letter-spacing:.06em;padding:10px 16px;border-radius:999px;border:0;min-height:48px;direction:ltr;text-align:center;text-transform:uppercase}
+.err{min-height:1.6em;margin:10px 0 0;color:#ffd2cf;font-weight:600}
+.mini{background:#fff;color:#111;border-radius:6px;padding:18px 20px;box-shadow:0 18px 40px #0006;transform:rotate(-2deg);font-family:"Noto Naskh Arabic",serif}
+.mini .hd{border:1.5px solid #111;display:grid;grid-template-columns:1fr 1fr;font-size:13px}
+.mini .hd span{padding:4px 8px;border:.5px solid #111}
+.mini p{margin:12px 0 6px;font-weight:700}
+.mini .ln{height:10px;border-bottom:1px dotted #888;margin:8px 0}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
+.how div{background:#e5e6ea;border-radius:12px;padding:14px 16px}.how b{display:block}
+.choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.big{text-align:start;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:6px;min-height:200px;text-decoration:none;transition:transform .15s,border-color .15s}
+a.big:hover{transform:translateY(-3px);border-color:var(--cy)}
+.big b{font-size:24px}.big span{color:var(--mut)}
+.big svg{width:56px;height:56px;margin-bottom:6px}
+.big ul{margin:6px 0 0;padding-inline-start:20px;color:var(--mut);font-size:15px}
+.big.off{opacity:.6}
+.who{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.lchoose{display:inline-flex;gap:6px;align-items:center;background:#fff;border-radius:999px;padding:4px;border:1.5px solid var(--line)}
+.lchoose span{padding:0 8px;color:var(--mut);font-size:14px}
+.lchoose button{border:0;background:none;border-radius:999px;padding:6px 14px;min-height:36px}
+.lchoose button.on{background:var(--b1);color:#fff;font-weight:700}
+.un{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--b1);color:#fff;font-weight:700;font-size:14px;margin-bottom:4px}
+.un.x{background:#f5b301;color:#3b2a00}
+@media(max-width:700px){.gate,.choose{grid-template-columns:minmax(0,1fr)}.mini{display:none}}
 </style>
 </head>
 <body>
 <header class="bar"><div class="bar-in">
-  <a class="logo" href="./"><img src="logo3c.png" alt="3C"><span>3C Coding School<small>TOFAS</small></span></a>
+  <a class="logo" href="#"><img src="logo3c.png" alt="3C"><span>3C Practice Hub<small id="tag"></small></span></a>
+  <div class="crumb" id="crumb"></div>
   <div class="sp"></div>
   <div class="langs" id="langs"><button data-l="ar">عربي</button><button data-l="en">English</button></div>
 </div></header>
-
-<section class="hero"><div class="hero-in">
-  <div class="gate">
-    <h1 id="h1"></h1>
-    <p id="lead"></p>
-    <form id="f" autocomplete="off"><input id="code" maxlength="12" spellcheck="false" aria-label="code"><button class="finish" id="go"></button></form>
-    <p class="err" id="err" role="alert"></p>
-  </div>
-  <div class="mock" aria-hidden="true">
-    <div class="mbar"><i></i><i class="d"></i><i></i><i class="c"></i></div>
-    <div class="mrow">
-      <div><div class="mo"><s></s><pre>let day = "Monday";
-if (day == "Monday") {
-  console.log("Closed");
-}</pre></div><div class="mo sel"><s></s><pre>let day = "Sunday";
-if (day == "Monday") {
-  console.log("Closed");
-} else {
-  console.log("Open");
-}</pre></div><div class="mo"><s></s><pre>console.log(day);</pre></div></div>
-      <div class="mq" id="mq"></div>
-    </div>
-  </div>
-</div></section>
-
-<section class="unlocked" id="unlocked" hidden></section>
-<section class="how" id="how"></section>
+<main id="app"></main>
 <footer><img src="logo3c.png" alt="">© 3C Coding School — جميع الحقوق محفوظة · All rights reserved</footer>
-
 <script>
 {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T = {
-  ar:{h1:'امتحانات TOFAS التجريبية', lead:'اكتب كود الامتحان اللي خدته من المدرّس عشان يفتحلك امتحانات ترمك.', go:'دخول', ph:'T1-XXXXXX',
-      bad:'الكود ده مش صحيح. اتأكد منه وجرّب تاني.', wait:'بنفتح الامتحانات…', q:'60 سؤال', m:'الوقت مفتوح', web:'فيه أسئلة HTML و CSS', f:'نموذج', other:'عندي كود تاني',cont:'كمّل',saved:'اتحفظ مكانك. تقدر تكمّل الامتحان في أي وقت من نفس الجهاز ونفس المتصفح.',
-      lang:'لغة الامتحان', x:'آخر 15 سؤال إضافية (Extra) زيادة عن منهج المنصة.', mq:['السؤال 1','حدد البرنامج الذي يقوم بإخراج ما يلي:','Open'],
-      how:[['اختار إجابة','دوس على الاختيار، وتقدر تغيّره في أي وقت.'],['قائمة الأسئلة','من الزرار اللي فوق تقدر تروح لأي سؤال وتشوف اللي اتجاوب.'],['الوقت مفتوح','خد وقتك، وتقدر توقف وتكمّل بعدين من زرار «كمّل بعدين». وفي الآخر هتعرف خلصت في قد إيه.'],['النتيجة والشرح','بعد التسليم هتشوف درجتك وليه كل اختيار غلط غلط.']]},
-  en:{h1:'TOFAS practice exams', lead:'Enter the exam code your teacher gave you to open your term\'s exams.', go:'Enter', ph:'T1-XXXXXX',
-      bad:'That code is not correct. Check it and try again.', wait:'Opening the exams…', q:'60 questions', m:'No time limit', web:'Includes HTML and CSS', f:'Form', other:'I have another code',cont:'continue',saved:'Your progress is saved. You can continue any time on this device and browser.',
-      lang:'Exam language', x:'The last 15 questions are EXTRA, beyond the platform curriculum.', mq:['Question 1','Select the program that outputs the following:','Open'],
-      how:[['Choose an answer','Tap an option. You can change it any time.'],['Question list','The menu at the top takes you to any question and shows what is answered.'],['No time limit','Take your time. Use “Continue later” to stop and come back. At the end you see how long you took.'],['Score and explanations','After submitting you see your score and why each wrong option is wrong.']]}
+ ar:{tag:'منصة 3C للتدريب', h1:'اكتب كود الدخول', lead:'كود واحد بيفتحلك العملي والنظري لصفك وترمك. خده من المدرّس.', go:'دخول', ph:'XXX-XXXXXX',
+  bad:'الكود ده مش صحيح. اتأكد منه وجرّب تاني.', wait:'بنفتح المنصة…', saved:'اتحفظ مكانك. تقدر تكمّل في أي وقت من نفس الجهاز ونفس المتصفح.',
+  how:[['كود واحد','الكود بيفتح كل حاجة لصفك: العملي والنظري.'],['تدريبات الأول','كل تدريب على جزء من المنهج، وبعده تعرف مستواك فيه.'],['امتحانات شاملة','في الآخر امتحانات على المنهج كله، زي الامتحان الحقيقي.'],['بيتحفظ لوحده','تقدر توقف وتكمّل بعدين من نفس الجهاز.']],
+  home:'الرئيسية', pr:'العملي', th:'النظري', prD:'برمجة على الكمبيوتر: أسئلة كود واختيارات.', thD:'أسئلة على شكل ورقة الامتحان: مقالي وموضوعي.',
+  prL:['تدريبات على الفصول','امتحانات شاملة','النتيجة وشرح كل اختيار'], thL:['تدريبات على الوحدات (توقعات الامتحان)','امتحانات شاملة','إجابة نموذجية لكل سؤال مقالي'],
+  soon:'قريبًا', other:'عندي كود تاني', qlang:'لغة الأسئلة', hi:'أهلًا! تحب تذاكر إيه؟',
+  pracU:'تدريبات على الفصول', pracUN:'كل تدريب 15 سؤال، والأسئلة بتبدأ سهلة وبتصعب.', exams:'امتحانات شاملة', examsN:'امتحانات على المنهج كله بالوقت المفتوح، زي الامتحان الحقيقي.',
+  thU:'تدريبات على الوحدات', thUN:'توقعات الامتحان من كل وحدة: مقالي، وصح وخطأ، واختر، وأكمل.', thE:'امتحانات شاملة', thEN:'نماذج كاملة على المنهج كله بشكل ورقة الامتحان.',
+  ch:'الفصول', q:'سؤال', best:'أحسن نتيجة', cont:'كمّل', start:'ابدأ', form:'نموذج', xtra:'إضافي (زيادة عن المنهج)', open:'الوقت مفتوح', web:'HTML و CSS',
+  noTh:'النظري لصفك لسه بيتجهّز.', onlyLegacy:'الكود ده قديم وبيفتح جزء واحد بس. اطلب الكود الجديد من المدرّس علشان يفتحلك كل حاجة.', items:n=>`${n} سؤال`, done:'اتحلّ'},
+ en:{tag:'Practice with 3C', h1:'Enter your access code', lead:'One code opens the practical and theory parts for your grade and term. Get it from your teacher.', go:'Enter', ph:'XXX-XXXXXX',
+  bad:'That code is not correct. Check it and try again.', wait:'Opening…', saved:'Your progress is saved. You can continue any time on this device and browser.',
+  how:[['One code','Your code opens everything for your grade: practical and theory.'],['Practice first','Each set covers one part of the course and shows your level.'],['Comprehensive exams','Then full exams on the whole course, like the real one.'],['Saved automatically','Stop any time and continue later on the same device.']],
+  home:'Home', pr:'Practical', th:'Theory', prD:'Programming on the computer: code questions with options.', thD:'Questions laid out like the exam paper: essay and objective.',
+  prL:['Chapter practice','Comprehensive exams','Score and why each option is wrong'], thL:['Unit practice (expected exam questions)','Comprehensive exams','A model answer for every essay question'],
+  soon:'Soon', other:'I have another code', qlang:'Question language', hi:'Hi! What do you want to study?',
+  pracU:'Chapter practice', pracUN:'15 questions each, from easy to harder.', exams:'Comprehensive exams', examsN:'Full exams on the whole course, no time limit, like the real exam.',
+  thU:'Unit practice', thUN:'Expected exam questions for each unit: essay, true/false, multiple choice and completion.', thE:'Comprehensive exams', thEN:'Full mock papers on the whole course, laid out like the exam.',
+  ch:'Ch.', q:'questions', best:'Best', cont:'Continue', start:'Start', form:'Form', xtra:'Extra (beyond the course)', open:'No time limit', web:'HTML and CSS',
+  noTh:'Theory for your grade is being prepared.', onlyLegacy:'This is an old code that opens one part only. Ask your teacher for the new code to open everything.', items:n=>`${n} questions`, done:'Done'}
 };
-const $ = id => document.getElementById(id);
-let lang = 'ar', B = null, elang = 'ar';
-try { lang = localStorage.getItem('tofas3c-lang') || 'ar'; elang = lang; } catch(e) {}
+let lang = 'ar', elang = 'ar', B = null;
+try { lang = localStorage.getItem('tofas3c-lang') || 'ar'; elang = localStorage.getItem('hub3c-elang') || lang; } catch(e) {}
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function tryCode(code){
-  const list = await (await fetch('d/list.json', {cache:'no-store'})).json();
-  const raw = new TextEncoder().encode(code);
-  const base = await crypto.subtle.importKey('raw', raw, 'PBKDF2', false, ['deriveKey']);
+async function openIn(dir, code, strict){
+  let list; try { list = await (await fetch(dir + 'd/list.json', {cache:'no-store'})).json(); } catch(e) { return null; }
+  const pre = code.split('-')[0].toLowerCase() + '-'; const mine = list.filter(n => n.startsWith(pre)); if (mine.length) list = mine; else if (strict) return null;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
   for (const name of list) {
-    const E = await (await fetch('d/' + name)).json();
+    const E = await (await fetch(dir + 'd/' + name)).json();
     const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(E.s), iterations:E.n, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
     try { const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(E.i)}, key, b64(E.c)); return JSON.parse(new TextDecoder().decode(pt)); } catch(e) {}
   }
   return null;
 }
-function prog(i){ try { const s = JSON.parse(localStorage.getItem('tofas3c-' + i)); if (s && !s.done && s.ans) { const n = s.ans.filter(a => a !== null).length; if (n) return n + '/' + s.ans.length; } } catch(e) {} return ''; }
+async function tryCode(code){
+  // new hub codes first; old exam codes and practice codes keep working for the part they opened
+  let J = await openIn('hub/', code, true); if (J) return J;
+  J = await openIn('', code); if (J) return Object.assign({}, J, {units:[], legacy:'exams'});
+  J = await openIn('practice/', code); if (J) return Object.assign({}, J, {legacy:'practice'});
+  return null;
+}
+const ls = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
+function prog(id){ try { const s = JSON.parse(ls('tofas3c-' + id)); if (s && !s.done && s.ans) { const n = s.ans.filter(a => a !== null).length; if (n) return n + '/' + s.ans.length; } } catch(e) {} return ''; }
+function thState(id){ try { return JSON.parse(ls('hub3c-th-' + id)) || null; } catch(e) { return null; } }
+const view = () => (location.hash.slice(1) || 'hub');
+const ICON = {
+  pr:'<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="8" width="48" height="36" rx="6" fill="#002536"/><rect x="4" y="8" width="48" height="8" rx="4" fill="#2d4b5b"/><path d="M18 26l-6 5 6 5M38 26l6 5-6 5M31 23l-6 17" stroke="#41c4d8" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="20" y="46" width="16" height="4" rx="2" fill="#9aa"/></svg>',
+  th:'<svg viewBox="0 0 56 56" aria-hidden="true"><rect x="10" y="4" width="38" height="48" rx="3" fill="#fff" stroke="#002536" stroke-width="2.5"/><path d="M16 14h26M16 22h20M16 30h26M16 38h14" stroke="#9aa" stroke-width="2.5"/><circle cx="40" cy="40" r="9" fill="#41c4d8"/><path d="M36 40l3 3 6-6" stroke="#002536" stroke-width="2.5" fill="none"/></svg>'
+};
+function crumb(){
+  const t = T[lang], v = view(), p = [];
+  if (B) p.push(`<a href="#hub">${t.home}</a>`);
+  if (B && v === 'practical') p.push('›', `<span>${t.pr}</span>`);
+  if (B && v === 'theory') p.push('›', `<span>${t.th}</span>`);
+  $('#crumb').innerHTML = p.join(' ');
+}
+function langPick(){ const t = T[lang]; return `<div class="lchoose"><span>${t.qlang}</span><button data-el="ar" class="${elang==='ar'?'on':''}">عربي</button><button data-el="en" class="${elang==='en'?'on':''}">English</button></div>`; }
+function head(){ const t = T[lang]; return `<div class="who"><div><h1>${esc(B['name_' + lang] || B.name_ar)}</h1><p class="lead" style="margin:0">${esc(B.subj || '')}</p></div><button class="ghost" id="other">${t.other}</button></div>${B.legacy ? `<p class="pill w" style="font-size:14px;padding:6px 14px;margin:0 0 16px">${t.onlyLegacy}</p>` : ''}`; }
 function render(){
   const t = T[lang], r = document.documentElement; r.lang = lang; r.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.title = lang === 'ar' ? 'امتحانات TOFAS · 3C' : 'TOFAS exams · 3C';
   document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  $('h1').textContent = t.h1; $('lead').textContent = t.lead; $('go').textContent = t.go; $('code').placeholder = t.ph;
-  $('mq').innerHTML = `<b>${t.mq[0]}</b><p style="margin:4px 0 0">${t.mq[1]}</p><div>${t.mq[2]}</div>`;
-  $('how').innerHTML = t.how.map(([a,b]) => `<div><b>${a}</b>${b}</div>`).join('');
-  renderTerm();
+  $('#tag').textContent = t.tag; crumb();
+  const A = $('#app'), v = view();
+  document.title = '3C Practice Hub' + (B ? ' · ' + (B['name_' + lang] || B.name_ar) : '');
+  if (!B) {
+    A.innerHTML = `<section class="gate"><div><h1>${t.h1}</h1><p class="lead">${t.lead}</p>
+      <form id="f" autocomplete="off"><input id="code" maxlength="16" spellcheck="false" placeholder="${t.ph}" aria-label="code"><button class="btn" id="go">${t.go}</button></form><p class="err" id="err" role="alert"></p></div>
+      <div class="mini" dir="${lang==='ar'?'rtl':'ltr'}"><div class="hd"><span>${lang==='ar'?'البرمجة والذكاء الاصطناعي':'Programming and AI'}</span><span>${lang==='ar'?'الصف الأول الثانوي':'Grade 10'}</span><span>${lang==='ar'?'أولًا: أجب عن الأسئلة الآتية':'First: answer the following'}</span><span>${lang==='ar'?'ثانيًا: ضع علامة ✓ أو ✗':'Second: put ✓ or ✗'}</span></div>
+      <p>${lang==='ar'?'١) ما المقصود بأخلاقيات المعلومات؟':'1) What is meant by information ethics?'}</p><div class="ln"></div><div class="ln"></div><p>${lang==='ar'?'٢) حوّل (25)₁₀ إلى النظام الثنائي.':'2) Convert (25)₁₀ to binary.'}</p><div class="ln"></div><div class="ln"></div></div></section>
+      <div class="how">${t.how.map(([a,b]) => `<div><b>${a}</b>${b}</div>`).join('')}</div>`;
+    if (new URLSearchParams(location.search).get('saved')) { $('#err').style.color = '#b9f3d0'; $('#err').textContent = t.saved; }
+    $('#f').onsubmit = submit;
+    const c = ls('tofas3c-code'); if (c) $('#code').value = c;
+    return;
+  }
+  const hasTh = !!(B.theory && B.theory.units && B.theory.units.length), hasPr = !!Object.keys(B.exams || {}).length;
+  if (v === 'practical' && hasPr) return practical();
+  if (v === 'theory' && hasTh) return theory();
+  const card = (k, on, d, l) => `<${on?'a':'div'} class="big ${on?'':'off'}" ${on?`href="#${k==='pr'?'practical':'theory'}"`:''}>${ICON[k]}<b>${t[k]}</b><span>${on ? d : (k==='th' ? t.noTh : t.soon)}</span>${on?`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</${on?'a':'div'}>`;
+  A.innerHTML = head() + `<p class="lead">${t.hi}</p><div class="choose">${card('pr', hasPr, t.prD, t.prL)}${card('th', hasTh, t.thD, t.thL)}</div>`;
 }
-function renderTerm(){
-  if (!B) { $('unlocked').hidden = true; return; }
-  const t = T[lang], ids = Object.keys(B.exams).filter(i => i.split('-')[1] === elang).sort();
-  const web = B.key.startsWith('t'), extra = B.key === 'pyx';
-  $('unlocked').hidden = false;
-  $('unlocked').innerHTML = `<article class="term ${B.key.startsWith('py')?'py':''} ${extra?'x':''}">
-    <h2>${B['name_' + lang] || B.name_ar}</h2><p class="sub">${B.subj}</p>
-    <div class="facts"><span>${t.q}</span><span>${t.m}</span>${web?`<span>${t.web}</span>`:''}</div>${extra?`<p class="xn">${t.x}</p>`:''}
-    <p class="sub" style="margin:0 0 6px">${t.lang}</p>
-    <div class="lchoose"><button data-el="ar" class="${elang==='ar'?'on':''}">عربي</button><button data-el="en" class="${elang==='en'?'on':''}">English</button></div>
-    <div class="forms">${ids.map(i => { const p = prog(i); return `<a href="exam.html?id=${i}" data-open="${i}">${t.f} ${i.split('-')[2]}${p ? ` · ${t.cont} (${p})` : ''}</a>`; }).join('')}</div>
-    <button class="other" id="other">${t.other}</button></article>`;
+function practical(){
+  const t = T[lang], E = B.exams || {};
+  const units = (B.units || []).map(u => { const id = Object.keys(E).find(i => E[i].practice && i.split('-')[1] === u.id && E[i].lang === elang); return {u, id}; }).filter(x => x.id);
+  const forms = Object.keys(E).filter(i => !E[i].practice && E[i].lang === elang).sort((a,b) => E[a].form - E[b].form);
+  const web = (B.key || '').startsWith('t');
+  const uCard = ({u, id}) => { const p = prog(id), b = ls('tofas3c-best-' + id), n = E[id].q.length;
+    return `<a class="unit" href="practice/exam.html?id=${esc(id)}" data-open="${esc(id)}"><span class="un${u.extra?' x':''}">${u.extra?'✦':u.n}</span><b>${esc(elang==='ar'?u.ar:u.en)}</b><small>${u.extra ? t.xtra : t.ch + ' <bdi dir="ltr">' + esc(u.ch) + '</bdi>'} · ${t.items(n)}${u.web?' · '+t.web:''}</small>${p ? `<span class="pill">${t.cont} ${p}</span>` : b !== null ? `<span class="pill ${+b >= n*0.8 ? 'g' : ''}">${t.best}: ${b}/${n}</span>` : `<span class="pill s">${t.start}</span>`}</a>`; };
+  const fCard = id => { const e = E[id], p = prog(id);
+    return `<a class="unit" href="exam.html?id=${esc(id)}" data-open="${esc(id)}"><b>${t.form} ${e.form}</b><small>${t.items(e.q.length)} · ${t.open}${web?' · '+t.web:''}</small>${p ? `<span class="pill">${t.cont} ${p}</span>` : `<span class="pill s">${t.start}</span>`}</a>`; };
+  $('#app').innerHTML = head() + `<h1 style="font-size:30px">${t.pr}</h1>${langPick()}
+    ${units.length ? `<h2 class="sec">${t.pracU}</h2><p class="secnote">${t.pracUN}</p><div class="grid">${units.map(uCard).join('')}</div>` : ''}
+    ${forms.length ? `<h2 class="sec">${t.exams}</h2><p class="secnote">${t.examsN}</p><div class="grid">${forms.map(fCard).join('')}</div>` : ''}`;
 }
-$('langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; elang = lang; try { localStorage.setItem('tofas3c-lang', lang); } catch(e) {} render(); });
-$('f').addEventListener('submit', async e => {
+function theory(){
+  const t = T[lang], Th = B.theory;
+  const card = (s, kind) => { const st = thState(s.id), n = s.count;
+    const pill = !s.ready ? `<span class="pill s">${t.soon}</span>` : st && st.done ? `<span class="pill ${st.pct >= 80 ? 'g' : ''}">${t.done}: ${st.pct}%</span>` : st && st.n ? `<span class="pill">${t.cont} (${st.n}/${n})</span>` : `<span class="pill s">${t.start}</span>`;
+    const tag = s.ready ? 'a' : 'div';
+    return `<${tag} class="unit ${s.ready?'':'off'}" ${s.ready?`href="theory.html?id=${esc(s.id)}" data-th="${esc(s.id)}"`:''}>${kind==='u'?`<span class="un">${s.n}</span>`:''}<b>${esc(s.title[elang==='ar'?0:1])}</b><small>${esc((s.sub||['',''])[elang==='ar'?0:1])}</small>${s.ready?`<small>${t.items(n)}</small>`:''}${pill}</${tag}>`; };
+  $('#app').innerHTML = head() + `<h1 style="font-size:30px">${t.th}</h1>${langPick()}
+    <h2 class="sec">${t.thU}</h2><p class="secnote">${t.thUN}</p><div class="grid">${Th.units.map(s => card(s,'u')).join('')}</div>
+    ${(Th.exams||[]).length ? `<h2 class="sec">${t.thE}</h2><p class="secnote">${t.thEN}</p><div class="grid">${Th.exams.map(s => card(s,'e')).join('')}</div>` : ''}`;
+}
+async function submit(e){
   e.preventDefault();
-  const code = $('code').value.trim().toUpperCase(); if (!code) return;
-  $('err').textContent = T[lang].wait; $('go').disabled = true;
-  try { B = await tryCode(code); } catch(err) { B = null; }
-  $('go').disabled = false;
-  if (!B) { $('err').textContent = T[lang].bad; return; }
-  try { localStorage.setItem('tofas3c-code', code); } catch(e) {}
-  $('err').textContent = ''; renderTerm(); $('unlocked').scrollIntoView({behavior:'smooth'});
+  const t = T[lang], code = $('#code').value.trim().toUpperCase(); if (!code) return;
+  $('#err').style.color = ''; $('#err').textContent = t.wait; $('#go').disabled = true;
+  let J = null; try { J = await tryCode(code); } catch(err) {}
+  $('#go').disabled = false;
+  if (!J) { $('#err').textContent = t.bad; return; }
+  B = J; try { localStorage.setItem('tofas3c-code', code); } catch(err) {}
+  location.hash = 'hub'; render(); scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const l = e.target.closest('#langs button'); if (l) { lang = l.dataset.l; elang = lang; try { localStorage.setItem('tofas3c-lang', lang); localStorage.setItem('hub3c-elang', elang); } catch(err) {} render(); return; }
+  const el = e.target.closest('[data-el]'); if (el) { elang = el.dataset.el; try { localStorage.setItem('hub3c-elang', elang); } catch(err) {} render(); return; }
+  if (e.target.closest('#other')) { try { localStorage.removeItem('tofas3c-code'); } catch(err) {} B = null; history.replaceState(null, '', location.pathname); render(); return; }
+  const o = e.target.closest('[data-open]'); if (o && B) { try { sessionStorage.setItem('tofas3c-x-' + o.dataset.open, JSON.stringify(B.exams[o.dataset.open])); } catch(err) {} }
+  const th = e.target.closest('[data-th]'); if (th && B) { try { sessionStorage.setItem('hub3c-th-x-' + th.dataset.th, JSON.stringify(B.theory.sets[th.dataset.th])); sessionStorage.setItem('hub3c-th-lang', elang); } catch(err) {} }
 });
-$('unlocked').addEventListener('click', e => {
-  const l = e.target.closest('[data-el]'); if (l) { elang = l.dataset.el; renderTerm(); return; }
-  if (e.target.id === 'other') { try { localStorage.removeItem('tofas3c-code'); } catch(err) {} B = null; $('code').value = ''; renderTerm(); $('code').focus(); return; }
-  const o = e.target.closest('[data-open]');
-  if (o) { try { sessionStorage.setItem('tofas3c-x-' + o.dataset.open, JSON.stringify(B.exams[o.dataset.open])); } catch(err) {} }
-});
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 render();
-if (new URLSearchParams(location.search).get('saved')) { $('err').style.color = '#b9f3d0'; $('err').textContent = T[lang].saved; }
-(async () => { let c = ''; try { c = localStorage.getItem('tofas3c-code') || ''; } catch(e) {}
-  if (c) { $('code').value = c; try { B = await tryCode(c); } catch(e) { B = null; } if (B) renderTerm(); } })();
+(async () => { const c = ls('tofas3c-code'); if (!c) return; try { B = await tryCode(c); } catch(e) { B = null; } if (B) render(); })();
 }
 </script>
 </body>
