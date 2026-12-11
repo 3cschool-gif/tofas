@@ -31,8 +31,7 @@ ol.items>li::marker{font-weight:700}
 .qline{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
 .src{display:block;font:12px/1.5 "Noto Sans Arabic","Noto Sans",sans-serif;color:#8a8f99;margin-top:2px}
 .note{font:13.5px/1.6 "Noto Sans Arabic","Noto Sans",sans-serif;background:#fff3c4;color:#5a4300;border-radius:8px;padding:5px 10px;margin:4px 0}
-textarea{width:100%;min-height:140px;font:inherit;line-height:2.1;border:0;background:repeating-linear-gradient(transparent 0 36px,#b8bcc4 36px 37px);color:#111;resize:vertical;padding:0 4px;margin-top:2px}
-[dir=ltr] textarea{line-height:2.2}
+textarea{width:100%;min-height:148px;font:inherit;line-height:37px;border:0;background:repeating-linear-gradient(transparent 0 36px,#b8bcc4 36px 37px);background-attachment:local;color:#111;resize:vertical;padding:0 4px;margin-top:2px}
 .tf{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .box{display:flex;gap:6px;flex:none}
 .box label{border:1.5px solid #111;border-radius:5px;min-width:46px;min-height:40px;display:grid;place-items:center;cursor:pointer;font:700 18px "Noto Sans",sans-serif;position:relative}
@@ -127,8 +126,8 @@ const tx = v => Array.isArray(v) ? (lang === 'ar' ? v[0] : v[1]) : v;
 // text with math/code kept left-to-right inside Arabic sentences (numbers, (1011)₂, 2⁴ = 16, 13÷2 …)
 const MATH = /[0-9A-Za-z(\[₀-₉⁰-⁹×÷+\-−=≈<|_'"%\/*][0-9A-Za-z()\[\]₀-₉⁰-⁹×÷+\-−=.,≈<>|_'"%\/:* ]*/g;
 const fm = v => { const t = String(tx(v) ?? ''); if (lang !== 'ar') return esc(t); let out = '', last = 0;
-  for (const m of t.matchAll(MATH)) { const w = m[0]; if (!/[0-9×÷=+−₀-₉⁰-⁹]/.test(w)) continue;
-    const core = w.trimEnd(); out += esc(t.slice(last, m.index)) + `<bdi dir="ltr">${esc(core)}</bdi>` + esc(w.slice(core.length)); last = m.index + w.length; }
+  for (const m of t.matchAll(MATH)) { let w = m[0]; let idx = m.index; const lab = /^\(\d+\)\s+/.exec(w); if (lab && /[0-9]/.test(w.slice(lab[0].length))) { out += esc(t.slice(last, idx)) + esc(lab[0]); idx += lab[0].length; w = w.slice(lab[0].length); last = idx; } if (!/[0-9×÷=+−₀-₉⁰-⁹]/.test(w)) continue;
+    const core = w.trimEnd(); out += esc(t.slice(last, idx)) + `<bdi dir="ltr">${esc(core)}</bdi>` + esc(w.slice(core.length)); last = idx + w.length; }
   return out + esc(t.slice(last)); };
 const AB = {ar:['أ','ب','ج','د','هـ','و','ز'], en:['a','b','c','d','e','f','g']};
 const NUM = n => lang === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
@@ -167,7 +166,7 @@ function paper(){
 }
 function item(s, si, it, ii, g){
   const t = T[lang], k = si + '-' + ii, a = st.ans[k], dis = st.done ? 'disabled' : '';
-  if (s.k === 'essay') return `<li data-k="${k}"><div class="qline"><span>${fm(it.q)}</span><span class="mk">${t.mark(it.pts.length)}</span></div>${noteLine(it)}${srcLine(it)}${tblLine(it)}<textarea data-in="${k}" aria-label="answer" ${dis}>${esc(a || '')}</textarea>${st.done ? essayModel(k, it) : ''}</li>`;
+  if (s.k === 'essay') return `<li data-k="${k}"><div class="qline"><span>${fm(it.q)}</span><span class="mk">${t.mark(it.pts.length)}</span></div>${noteLine(it)}${srcLine(it)}${tblLine(it)}<textarea data-in="${k}" aria-label="answer" style="min-height:${Math.max(4, it.pts.length + 1) * 37}px" ${dis}>${esc(a || '')}</textarea>${st.done ? essayModel(k, it) : ''}</li>`;
   if (s.k === 'tf') {
     const fb = st.done ? (a === undefined ? `<div class="fb r">${t.skipped(it.a ? t.T : t.F)}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${t.wrong(it.a ? t.T : t.F)}</div>`) + (it.a ? '' : `<div class="fb n"><b>${t.modelFix}</b> ${fm(it.fix)}</div>`) : '';
     return `<li data-k="${k}"><div class="tf"><span>${fm(it.q)}</span><span class="box"><label class="${st.done && it.a===1 ? 'ok' : ''}"><input type="radio" name="r${k}" value="1" data-in="${k}" ${a==='1'?'checked':''} ${dis} aria-label="✓">✓</label><label class="${st.done && it.a===0 ? 'ok' : ''}"><input type="radio" name="r${k}" value="0" data-in="${k}" ${a==='0'?'checked':''} ${dis} aria-label="✗">✗</label></span></div>${noteLine(it)}${srcLine(it)}
