@@ -27,6 +27,7 @@
 ol.items{margin:0;padding-inline-start:30px}
 ol.items>li{margin:0 0 16px;padding-inline-start:4px}
 ol.items>li::marker{font-weight:700}
+.qline span:first-child{white-space:pre-line}
 .qline{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
 .src{display:block;font:12px/1.5 "Noto Sans Arabic","Noto Sans",sans-serif;color:#8a8f99;margin-top:2px}
 .note{font:13.5px/1.6 "Noto Sans Arabic","Noto Sans",sans-serif;background:#fff3c4;color:#5a4300;border-radius:8px;padding:5px 10px;margin:4px 0}
@@ -55,6 +56,12 @@ textarea{width:100%;min-height:140px;font:inherit;line-height:2.1;border:0;backg
 .chips label:has(input:focus-visible){outline:3px solid #41c4d8}
 .chips label.ok{background:#1f9d55!important;border-color:#1f9d55;color:#fff}.chips label.no{background:#d64541!important;border-color:#d64541;color:#fff}
 select.pick{font:inherit;font-size:16px;border:0;border-bottom:1.5px dotted #111;background:#f6f7f9;color:#111;min-height:38px;max-width:100%;padding:0 6px;border-radius:4px 4px 0 0}
+.ascii{margin:6px 0;font:14px/1.4 "Noto Sans",sans-serif}
+.ascii summary{cursor:pointer;color:#0b5a68;font-weight:600;min-height:32px}
+.ascwrap{overflow-x:auto}
+.ascii table{border-collapse:collapse;margin:4px 0;font-family:"Noto Sans Mono","Noto Sans",monospace}
+.ascii th,.ascii td{border:1px solid #9aa3ad;padding:2px 8px;text-align:center;min-width:34px}
+.ascii th{background:#eef2f6}.ascii th small{display:block;font-size:10px;color:#666}
 .end{text-align:center;margin:34px 0 0;font-weight:700}
 .ok{background:#1f9d5522!important}.no{background:#d6454122!important}
 .fb{font:14px/1.6 "Noto Sans Arabic","Noto Sans",sans-serif;border-radius:10px;padding:7px 12px;margin-top:6px}
@@ -117,6 +124,12 @@ let S = null, L, lang = 'ar', st;
 try { S = JSON.parse(sessionStorage.getItem('hub3c-th-x-' + id)); lang = sessionStorage.getItem('hub3c-th-lang') || localStorage.getItem('hub3c-elang') || 'ar'; } catch(e) {}
 const KEY = 'hub3c-th-' + id;
 const tx = v => Array.isArray(v) ? (lang === 'ar' ? v[0] : v[1]) : v;
+// text with math/code kept left-to-right inside Arabic sentences (numbers, (1011)₂, 2⁴ = 16, 13÷2 …)
+const MATH = /[0-9A-Za-z(\[₀-₉⁰-⁹×÷+\-−=≈<|_'"%\/*][0-9A-Za-z()\[\]₀-₉⁰-⁹×÷+\-−=.,≈<>|_'"%\/:* ]*/g;
+const fm = v => { const t = String(tx(v) ?? ''); if (lang !== 'ar') return esc(t); let out = '', last = 0;
+  for (const m of t.matchAll(MATH)) { const w = m[0]; if (!/[0-9×÷=+−₀-₉⁰-⁹]/.test(w)) continue;
+    const core = w.trimEnd(); out += esc(t.slice(last, m.index)) + `<bdi dir="ltr">${esc(core)}</bdi>` + esc(w.slice(core.length)); last = m.index + w.length; }
+  return out + esc(t.slice(last)); };
 const AB = {ar:['أ','ب','ج','د','هـ','و','ز'], en:['a','b','c','d','e','f','g']};
 const NUM = n => lang === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
 function load(){ try { st = JSON.parse(localStorage.getItem(KEY)); } catch(e) {} if (!st || !st.ans) st = {ans:{}, fix:{}, self:{}, done:false, name:''}; }
@@ -131,6 +144,14 @@ function srcLine(it){
   return `<span class="src">${t.srcL} ${names.map(esc).join(' · ')}</span>`;
 }
 const noteLine = it => it.note ? `<div class="note">${T[lang].note[it.note]}</div>` : '';
+// ASCII character-code table (upper 4 bits = column, lower 4 bits = row), shown with questions that need it
+const ASCII = (() => {
+  const cols = [2, 3, 4, 5, 6, 7], ch = (c, r) => { const n = c * 16 + r; return n === 32 ? 'SP' : n === 127 ? 'DEL' : String.fromCharCode(n); };
+  const hx = n => n.toString(16).toUpperCase(), bn = n => n.toString(2).padStart(4, '0');
+  return `<details class="ascii"><summary>${'جدول رموز الأحرف ASCII'} · ASCII table</summary><div class="ascwrap"><table dir="ltr"><thead><tr><th>↓ low / high →</th>${cols.map(c => `<th>${hx(c)}<small>${bn(c)}</small></th>`).join('')}</tr></thead><tbody>${
+    [...Array(16).keys()].map(r => `<tr><th>${hx(r)}<small>${bn(r)}</small></th>${cols.map(c => `<td>${ch(c, r).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+})();
+const tblLine = it => it.tbl === 'ascii' ? ASCII : '';
 function paper(){
   const t = T[lang], all = items(), tot = all.reduce((a, x) => a + marksOf(x.s, x.it), 0);
   let h = `<div class="ph"><div><p><b>${t.sch}</b></p><p>3C Practice Hub</p></div><div class="c"><img src="logo3c.png" alt="">${esc(tx(S.title))}</div><div><p><b>${t.subj}</b></p><p>${t.grade}</p></div></div>
@@ -146,23 +167,23 @@ function paper(){
 }
 function item(s, si, it, ii, g){
   const t = T[lang], k = si + '-' + ii, a = st.ans[k], dis = st.done ? 'disabled' : '';
-  if (s.k === 'essay') return `<li data-k="${k}"><div class="qline"><span>${esc(tx(it.q))}</span><span class="mk">${t.mark(it.pts.length)}</span></div>${noteLine(it)}${srcLine(it)}<textarea data-in="${k}" aria-label="answer" ${dis}>${esc(a || '')}</textarea>${st.done ? essayModel(k, it) : ''}</li>`;
+  if (s.k === 'essay') return `<li data-k="${k}"><div class="qline"><span>${fm(it.q)}</span><span class="mk">${t.mark(it.pts.length)}</span></div>${noteLine(it)}${srcLine(it)}${tblLine(it)}<textarea data-in="${k}" aria-label="answer" ${dis}>${esc(a || '')}</textarea>${st.done ? essayModel(k, it) : ''}</li>`;
   if (s.k === 'tf') {
-    const fb = st.done ? (a === undefined ? `<div class="fb r">${t.skipped(it.a ? t.T : t.F)}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${t.wrong(it.a ? t.T : t.F)}</div>`) + (it.a ? '' : `<div class="fb n"><b>${t.modelFix}</b> ${esc(tx(it.fix))}</div>`) : '';
-    return `<li data-k="${k}"><div class="tf"><span>${esc(tx(it.q))}</span><span class="box"><label class="${st.done && it.a===1 ? 'ok' : ''}"><input type="radio" name="r${k}" value="1" data-in="${k}" ${a==='1'?'checked':''} ${dis} aria-label="✓">✓</label><label class="${st.done && it.a===0 ? 'ok' : ''}"><input type="radio" name="r${k}" value="0" data-in="${k}" ${a==='0'?'checked':''} ${dis} aria-label="✗">✗</label></span></div>${noteLine(it)}${srcLine(it)}
+    const fb = st.done ? (a === undefined ? `<div class="fb r">${t.skipped(it.a ? t.T : t.F)}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${t.wrong(it.a ? t.T : t.F)}</div>`) + (it.a ? '' : `<div class="fb n"><b>${t.modelFix}</b> ${fm(it.fix)}</div>`) : '';
+    return `<li data-k="${k}"><div class="tf"><span>${fm(it.q)}</span><span class="box"><label class="${st.done && it.a===1 ? 'ok' : ''}"><input type="radio" name="r${k}" value="1" data-in="${k}" ${a==='1'?'checked':''} ${dis} aria-label="✓">✓</label><label class="${st.done && it.a===0 ? 'ok' : ''}"><input type="radio" name="r${k}" value="0" data-in="${k}" ${a==='0'?'checked':''} ${dis} aria-label="✗">✗</label></span></div>${noteLine(it)}${srcLine(it)}
       <div class="fixin" ${a === '0' ? '' : 'hidden'}><span>${t.fix}</span><input data-fix="${k}" value="${esc(st.fix[k] || '')}" ${dis} aria-label="correction"></div>${fb}</li>`;
   }
   if (s.k === 'mcq') {
     const fb = st.done ? (a === undefined ? `<div class="fb r">${t.skipped(`(${AB[lang][it.a]}) ` + tx(it.o[it.a]))}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${esc(t.wrong(`(${AB[lang][it.a]}) ` + tx(it.o[it.a])))}</div>`) : '';
-    return `<li data-k="${k}">${esc(tx(it.q))}${noteLine(it)}${srcLine(it)}<div class="opts">${it.o.map((o, j) => `<label class="${st.done ? (j === it.a ? 'ok' : (a !== undefined && +a === j ? 'no' : '')) : ''}"><input type="radio" name="r${k}" value="${j}" data-in="${k}" ${a===String(j)?'checked':''} ${dis}> (${AB[lang][j]}) ${esc(tx(o))}</label>`).join('')}</div>${fb}</li>`;
+    return `<li data-k="${k}">${fm(it.q)}${noteLine(it)}${srcLine(it)}${tblLine(it)}<div class="opts">${it.o.map((o, j) => `<label class="${st.done ? (j === it.a ? 'ok' : (a !== undefined && +a === j ? 'no' : '')) : ''}"><input type="radio" name="r${k}" value="${j}" data-in="${k}" ${a===String(j)?'checked':''} ${dis}> (${AB[lang][j]}) ${fm(o)}</label>`).join('')}</div>${fb}</li>`;
   }
   // bank
   const fb = st.done ? (a === undefined || a === '' ? `<div class="fb r">${esc(t.skipped(tx(g.words[it.a])))}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${esc(t.wrong(tx(g.words[it.a])))}</div>`) : '';
-  return `<li data-k="${k}">${esc(tx(it.q))}${noteLine(it)}${srcLine(it)}<div class="chips">${g.words.map((w, j) => `<label class="${st.done ? (j === it.a ? 'ok' : (a !== undefined && a !== '' && +a === j ? 'no' : '')) : ''}"><input type="radio" name="r${k}" value="${j}" data-in="${k}" ${a===String(j)?'checked':''} ${dis}>${esc(tx(w))}</label>`).join('')}</div>${fb}</li>`;
+  return `<li data-k="${k}">${fm(it.q)}${noteLine(it)}${srcLine(it)}<div class="chips">${g.words.map((w, j) => `<label class="${st.done ? (j === it.a ? 'ok' : (a !== undefined && a !== '' && +a === j ? 'no' : '')) : ''}"><input type="radio" name="r${k}" value="${j}" data-in="${k}" ${a===String(j)?'checked':''} ${dis}>${fm(w)}</label>`).join('')}</div>${fb}</li>`;
 }
 function essayModel(k, it){
   const t = T[lang], sel = st.self[k] || [];
-  return `<div class="model"><b>${t.modelT}</b><small>${t.check}</small>${it.pts.map((p, j) => `<label><input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''}><span>${esc(tx(p))}</span></label>`).join('')}</div>`;
+  return `<div class="model"><b>${t.modelT}</b><small>${t.check}</small>${it.pts.map((p, j) => `<label><input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''}><span>${fm(p)}</span></label>`).join('')}</div>`;
 }
 function totals(){
   let obj = 0, objT = 0, ess = 0, essT = 0;
