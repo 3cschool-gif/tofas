@@ -78,6 +78,10 @@ select.pick{font:inherit;font-size:16px;border:0;border-bottom:1.5px dotted #111
 .tb.col table{border:0;background:none;font-family:"Noto Sans Mono",monospace;font-size:17px}.tb.col td{border:0;padding:1px 7px}.tb.col tr:last-child td{border-top:2px solid #333;font-weight:700}.tb.col td:first-child{color:#7a5a00;font-size:13px;font-family:"Noto Sans Arabic",sans-serif}
 .tb .up{display:flex;flex-direction:column;align-items:center;color:#b07d00;border-inline-start:3px solid #f2b705;padding:0 6px}.tb .up i{font-style:normal;margin-top:-4px}.tb .up b{writing-mode:vertical-rl;font-size:13px;margin-top:6px}
 .tb .res{display:inline-block;margin-top:8px;background:#e1f5f8;border:1.5px solid #41c4d8;border-radius:8px;padding:4px 14px;font-weight:700;font-size:16px}
+.ctw{overflow-x:auto;margin:6px 0 8px}.ct{border-collapse:collapse;background:#fff;font-size:14.5px;line-height:1.6;min-width:60%}
+.ct th,.ct td{border:1px solid #c9d3dc;padding:6px 10px;vertical-align:top;text-align:start}
+.ct thead th{background:#002536;color:#fff;font-weight:700;white-space:nowrap}.ct tbody th{background:#eef3f7;font-weight:700;white-space:nowrap}
+.ct td.cb{width:34px;text-align:center;vertical-align:middle;padding:4px}.ct td.cb label{display:inline-flex;padding:0;margin:0}
 .model{font:15px/1.75 "Noto Sans Arabic","Noto Sans",sans-serif;background:#eef7fa;border:1.5px solid #41c4d8;border-radius:12px;padding:10px 14px;margin-top:8px}
 .model b{display:block;margin-bottom:2px;color:#0b5a68}
 .model small{color:#55606c}
@@ -341,8 +345,21 @@ function tblHtml(p){
   return `<div class="tb${p.arith ? ' col' : ''}">${p.cap ? `<div class="cap">${fm(p.cap)}</div>` : ''}<div class="tw"><table dir="${p.ltr ? 'ltr' : (lang === 'ar' ? 'rtl' : 'ltr')}">${head}${body}</table>${arrow}</div>${p.res ? `<div class="res">${Array.isArray(p.res) ? fm(p.res) : `<bdi dir="ltr">${esc(p.res)}</bdi>`}</div>` : ''}</div>`;
 }
 function essayModel(k, it){
-  const t = T[lang], sel = st.self[k] || [];
-  return `<div class="model"><b>${t.modelT}</b><small>${it.m && it.m !== it.pts.length ? t.checkM(it.m, it.pts.length) : t.check}</small>${it.pts.map((p, j) => `<label><input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''}><span>${p && p.tbl ? tblHtml(p) : fmS(p)}</span></label>`).join('')}</div>`;
+  const t = T[lang], sel = st.self[k] || [], box = j => `<input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''} aria-label="${j + 1}">`;
+  const cell = c => { const v = String(tx(c) ?? ''); return AR.test(v) ? fm(v) : `<bdi dir="ltr">${esc(v)}</bdi>`; };
+  let h = '', j = 0;
+  while (j < it.pts.length) {
+    const p = it.pts[j];
+    if (p && p.crow) {                       // a group of points shown as one table, a tick box in each row
+      const g = p.g, rows = [];
+      while (j < it.pts.length && it.pts[j] && it.pts[j].crow && it.pts[j].g === g) { rows.push([j, it.pts[j]]); j++; }
+      h += `<div class="ctw"><table class="ct"><thead><tr><th></th>${p.head.map(c => `<th>${cell(c)}</th>`).join('')}</tr></thead><tbody>${
+        rows.map(([jj, r]) => `<tr><td class="cb"><label>${box(jj)}</label></td>${r.cells.map((c, ci) => ci ? `<td>${cell(c)}</td>` : `<th>${cell(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      continue;
+    }
+    h += `<label>${box(j)}<span>${p && p.tbl ? tblHtml(p) : fmS(p)}</span></label>`; j++;
+  }
+  return `<div class="model"><b>${t.modelT}</b><small>${it.m && it.m !== it.pts.length ? t.checkM(it.m, it.pts.length) : t.check}</small>${h}</div>`;
 }
 function totals(){
   let obj = 0, objT = 0, ess = 0, essT = 0;
