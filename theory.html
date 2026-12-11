@@ -131,7 +131,13 @@ const KEY = 'hub3c-th-' + id;
 const tx = v => Array.isArray(v) ? (lang === 'ar' ? v[0] : v[1]) : v;
 // text with math/code kept left-to-right inside Arabic sentences (numbers, (1011)₂, 2⁴ = 16, 13÷2 …)
 const MATH = /[0-9A-Za-z(\[₀-₉⁰-⁹×÷+\-−=≈<|_'"%\/*][0-9A-Za-z()\[\]₀-₉⁰-⁹×÷+\-−=.,≈<>|_'"%\/:* ]*/g;
-const fm = v => { const t = String(tx(v) ?? ''); if (lang !== 'ar') return esc(t); let out = '', last = 0;
+const AR = /[\u0621-\u064A]/;
+// Arabic text: steps joined by ← or new lines go on separate lines; a line that is only math is shown left-to-right as a whole
+const fm = v => { const t = String(tx(v) ?? ''); if (lang !== 'ar') return esc(t).replace(/\n/g, '<br>');
+  const lines = t.split('\n'); return lines.length > 1 ? lines.map(fm1).join('<br>') : fm1(t); };
+// model answers and corrections: steps joined by ← also go on separate lines
+const fmS = v => lang === 'ar' ? String(tx(v) ?? '').split(/\s*←\s*|\n/).map(fm1).join('<br>') : fm(v);
+const fm1 = t => { if (!AR.test(t) && /[0-9]/.test(t)) { const lab = /^\s*\(\d+\)\s+/.exec(t); return (lab ? esc(lab[0].trim()) + ' ' : '') + `<bdi dir="ltr">${esc(t.slice(lab ? lab[0].length : 0).trim())}</bdi>`; } let out = '', last = 0;
   for (const m of t.matchAll(MATH)) { let w = m[0]; let idx = m.index; const lab = /^\(\d+\)\s+/.exec(w); if (lab && /[0-9]/.test(w.slice(lab[0].length))) { out += esc(t.slice(last, idx)) + esc(lab[0]); idx += lab[0].length; w = w.slice(lab[0].length); last = idx; } if (!/[0-9×÷=+−₀-₉⁰-⁹]/.test(w)) continue;
     let core = w.replace(/[\s.,:;(]+$/, ''); const op = (core.match(/\(/g) || []).length, cl = (core.match(/\)/g) || []).length; if (op > cl) core = core.slice(0, core.lastIndexOf('(')).replace(/[\s.,:;(]+$/, ''); out += esc(t.slice(last, idx)) + `<bdi dir="ltr">${esc(core)}</bdi>` + esc(w.slice(core.length)); last = idx + w.length; }
   return out + esc(t.slice(last)); };
@@ -304,7 +310,7 @@ function item(s, si, it, ii, g){
   if (s.k === 'essay') return `<li data-k="${k}"><div class="qline"><span>${fm(it.q)}</span><span class="mk">${t.mark(marksOf(s, it))}</span></div>${noteLine(it)}${srcLine(it)}${tblLine(it)}${figLine(it)}<textarea data-in="${k}" aria-label="answer" style="min-height:${Math.max(4, it.pts.length + 1) * 37}px" ${dis}>${esc(a || '')}</textarea>${st.done ? essayModel(k, it) : ''}</li>`;
   if (s.k === 'diag') return diagItem(t, k, it, dis);
   if (s.k === 'tf') {
-    const fb = st.done ? (a === undefined ? `<div class="fb r">${t.skipped(it.a ? t.T : t.F)}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${t.wrong(it.a ? t.T : t.F)}</div>`) + (it.a ? '' : `<div class="fb n"><b>${t.modelFix}</b> ${fm(it.fix)}</div>`) : '';
+    const fb = st.done ? (a === undefined ? `<div class="fb r">${t.skipped(it.a ? t.T : t.F)}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${t.wrong(it.a ? t.T : t.F)}</div>`) + (it.a ? '' : `<div class="fb n"><b>${t.modelFix}</b> ${fmS(it.fix)}</div>`) : '';
     return `<li data-k="${k}"><div class="tf"><span>${fm(it.q)}</span><span class="box"><label class="${st.done && it.a===1 ? 'ok' : ''}"><input type="radio" name="r${k}" value="1" data-in="${k}" ${a==='1'?'checked':''} ${dis} aria-label="✓">✓</label><label class="${st.done && it.a===0 ? 'ok' : ''}"><input type="radio" name="r${k}" value="0" data-in="${k}" ${a==='0'?'checked':''} ${dis} aria-label="✗">✗</label></span></div>${noteLine(it)}${srcLine(it)}
       <div class="fixin" ${a === '0' ? '' : 'hidden'}><span>${t.fix}</span><input data-fix="${k}" value="${esc(st.fix[k] || '')}" ${dis} aria-label="correction"></div>${fb}</li>`;
   }
@@ -318,7 +324,7 @@ function item(s, si, it, ii, g){
 }
 function essayModel(k, it){
   const t = T[lang], sel = st.self[k] || [];
-  return `<div class="model"><b>${t.modelT}</b><small>${it.m && it.m !== it.pts.length ? t.checkM(it.m, it.pts.length) : t.check}</small>${it.pts.map((p, j) => `<label><input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''}><span>${fm(p)}</span></label>`).join('')}</div>`;
+  return `<div class="model"><b>${t.modelT}</b><small>${it.m && it.m !== it.pts.length ? t.checkM(it.m, it.pts.length) : t.check}</small>${it.pts.map((p, j) => `<label><input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''}><span>${fmS(p)}</span></label>`).join('')}</div>`;
 }
 function totals(){
   let obj = 0, objT = 0, ess = 0, essT = 0;
