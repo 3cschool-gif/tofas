@@ -40,6 +40,8 @@ a.big:hover{transform:translateY(-3px);border-color:var(--cy)}
 .un{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--b1);color:#fff;font-weight:700;font-size:14px;margin-bottom:4px}
 .un.x{background:#f5b301;color:#3b2a00}
 .pps{display:grid;gap:8px;margin-top:8px}
+.pps.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.unit.wide{grid-column:1/-1}
 .pp{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:#fff;background:var(--b1);border-radius:10px;padding:8px 12px;min-height:44px}
 .pp:nth-child(2){background:var(--b2)}.pp:nth-child(3){background:#3e6375}
 .pp .pill{background:#ffffff26;color:#fff}.pp .pill.g{background:#1f9d55;color:#fff}
@@ -67,7 +69,7 @@ const T = {
   prL:['تدريبات على الفصول','امتحانات شاملة','النتيجة وشرح كل اختيار'], thL:['تدريبات على الوحدات (توقعات الامتحان)','امتحانات شاملة','إجابة نموذجية لكل سؤال مقالي'],
   soon:'قريبًا', other:'عندي كود تاني', qlang:'لغة الأسئلة', hi:'أهلًا! تحب تذاكر إيه؟',
   pracU:'تدريبات على الفصول', pracUN:'كل تدريب 15 سؤال، والأسئلة بتبدأ سهلة وبتصعب.', exams:'امتحانات شاملة', examsN:'امتحانات على المنهج كله بالوقت المفتوح، زي الامتحان الحقيقي.',
-  thU:'تدريبات على الوحدات', thUN:'توقعات الامتحان من كل وحدة في ورقتين. كل ورقة فيها مقالي، وصح وخطأ، واختر، وأكمل.', paper:'الورقة', thE:'امتحانات شاملة', thEN:'نماذج كاملة على المنهج كله بشكل ورقة الامتحان.',
+  thU:'تدريبات على الوحدات', thUN:'توقعات الامتحان من كل وحدة في ورقتين. كل ورقة فيها مقالي، وصح وخطأ، واختر، وأكمل.', paper:'الورقة', model:'نموذج', thE:'امتحانات شاملة', thEN:'١٠ نماذج على المنهج كله بشكل ورقة الامتحان: ٢٠ درجة في ساعة، نصها مقالي ونصها موضوعي. مفيش سؤال بيتكرر بين النماذج.',
   ch:'الفصول', q:'سؤال', best:'أحسن نتيجة', cont:'كمّل', start:'ابدأ', form:'نموذج', xtra:'إضافي (زيادة عن المنهج)', open:'الوقت مفتوح', web:'HTML و CSS',
   noTh:'النظري لصفك لسه بيتجهّز.', onlyLegacy:'الكود ده قديم وبيفتح جزء واحد بس. اطلب الكود الجديد من المدرّس علشان يفتحلك كل حاجة.', items:n=>`${n} سؤال`, done:'اتحلّ'},
  en:{tag:'Practice with 3C', h1:'Enter your access code', lead:'One code opens the practical and theory parts for your grade and term. Get it from your teacher.', go:'Enter', ph:'XXX-XXXXXX',
@@ -77,7 +79,7 @@ const T = {
   prL:['Chapter practice','Comprehensive exams','Score and why each option is wrong'], thL:['Unit practice (expected exam questions)','Comprehensive exams','A model answer for every essay question'],
   soon:'Soon', other:'I have another code', qlang:'Question language', hi:'Hi! What do you want to study?',
   pracU:'Chapter practice', pracUN:'15 questions each, from easy to harder.', exams:'Comprehensive exams', examsN:'Full exams on the whole course, no time limit, like the real exam.',
-  thU:'Unit practice', thUN:'Expected exam questions for each unit, in 2 papers. Each paper has essay, true/false, multiple choice and completion.', paper:'Paper', thE:'Comprehensive exams', thEN:'Full mock papers on the whole course, laid out like the exam.',
+  thU:'Unit practice', thUN:'Expected exam questions for each unit, in 2 papers. Each paper has essay, true/false, multiple choice and completion.', paper:'Paper', model:'Model', thE:'Comprehensive exams', thEN:'10 mock papers on the whole course, laid out like the exam: 20 marks in one hour, half essay and half objective. No question repeats across models.',
   ch:'Ch.', q:'questions', best:'Best', cont:'Continue', start:'Start', form:'Form', xtra:'Extra (beyond the course)', open:'No time limit', web:'HTML and CSS',
   noTh:'Theory for your grade is being prepared.', onlyLegacy:'This is an old code that opens one part only. Ask your teacher for the new code to open everything.', items:n=>`${n} questions`, done:'Done'}
 };
@@ -159,9 +161,9 @@ function theory(){
   const t = T[lang], Th = B.theory;
   const paper = (u, x) => { const st = thState(x.id);
     const pill = st && st.done ? `<span class="pill ${st.pct >= 80 ? 'g' : ''}">${st.pct}%</span>` : st && st.n ? `<span class="pill">${t.cont} ${st.n}/${x.count}</span>` : `<span class="pill s">${t.items(x.count)}</span>`;
-    return `<a class="pp" href="theory.html?id=${esc(x.id)}" data-th="${esc(x.id)}"><b>${t.paper} ${x.part}</b>${pill}</a>`; };
-  const card = u => `<div class="unit ${u.ready?'':'off'}"><span class="un">${u.n}</span><b>${esc(u.title[elang==='ar'?0:1])}</b><small>${esc(u.sub[elang==='ar'?0:1])}</small>
-    ${u.ready ? `<div class="pps">${u.papers.map(x => paper(u, x)).join('')}</div>` : `<span class="pill s">${t.soon}</span>`}</div>`;
+    return `<a class="pp" href="theory.html?id=${esc(x.id)}" data-th="${esc(x.id)}"><b>${u.exam ? t.model : t.paper} ${x.part}</b>${pill}</a>`; };
+  const card = u => `<div class="unit ${u.ready?'':'off'}${u.exam?' wide':''}"><span class="un">${u.n}</span><b>${esc(u.title[elang==='ar'?0:1])}</b><small>${esc(u.sub[elang==='ar'?0:1])}</small>
+    ${u.ready ? `<div class="pps${u.exam ? ' two' : ''}">${u.papers.map(x => paper(u, x)).join('')}</div>` : `<span class="pill s">${t.soon}</span>`}</div>`;
   $('#app').innerHTML = head() + `<h1 style="font-size:30px">${t.th}</h1>${langPick()}
     <h2 class="sec">${t.thU}</h2><p class="secnote">${t.thUN}</p><div class="grid">${Th.units.map(card).join('')}</div>
     ${(Th.exams||[]).length ? `<h2 class="sec">${t.thE}</h2><p class="secnote">${t.thEN}</p><div class="grid">${Th.exams.map(card).join('')}</div>` : ''}`;

@@ -95,25 +95,25 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const T = {
  ar:{tag:'النظري', back:'رجوع للنظري', err:'التدريب مقفول', need:'ادخل من الصفحة الرئيسية بالكود الأول.', home:'الصفحة الرئيسية',
   sch:'3C Coding School', subj:'البرمجة والذكاء الاصطناعي', grade:'الصف الأول الثانوي · الفصل الدراسي الأول',
-  nq:'عدد الأسئلة', marks:'الدرجة الكلية', time:'الزمن: مفتوح', student:'اسم الطالب:',
+  nq:'عدد الأسئلة', marks:'الدرجة الكلية', time:'الزمن: مفتوح', timeM:n=>`الزمن: ${NUM(n)} دقيقة`, student:'اسم الطالب:',
   legend:'جنب كل سؤال مكتوب مصدره، علشان تعرف الأسئلة اللي جت قبل كده في تقييمات الوزارة والنماذج.',
   S:{essay:'أولًا: أجب عن الأسئلة الآتية:', tf:'ثانيًا: ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخطأ مع تصحيح الخطأ:', mcq:'ثالثًا: اختر الإجابة الصحيحة:', bank:'رابعًا: اختر المصطلح المناسب لكل عبارة:'},
   bankN:n=>`المجموعة ${n}`, mark:n=>n===1?'(درجة واحدة)':n===2?'(درجتان)':n<=10?`(${n} درجات)`:`(${n} درجة)`, end:'انتهت الأسئلة · مع تمنياتنا بالتوفيق',
   fix:'التصحيح:', pick:'اختر…', submit:'تسليم الورقة', answered:(a,b)=>`جاوبت ${a} من ${b}`,
   right:'إجابة صحيحة', wrong:a=>`الإجابة الصحيحة: ${a}`, skipped:a=>`مجاوبتش. الإجابة الصحيحة: ${a}`, T:'✓ صحيحة', F:'✗ خطأ', modelFix:'التصحيح النموذجي:',
-  modelT:'الإجابة النموذجية ونقط التصحيح', check:'قارن إجابتك وعلّم على كل نقطة كتبتها (كل نقطة بدرجة):',
+  checkM:(m,n)=>`قارن إجابتك وعلّم على كل نقطة كتبتها (درجات السؤال ${NUM(m)} موزّعة على ${NUM(n)} نقاط بالتساوي):`, modelT:'الإجابة النموذجية ونقط التصحيح', check:'قارن إجابتك وعلّم على كل نقطة كتبتها (كل نقطة بدرجة):',
   obj:'الموضوعي', ess:'المقالي (تقييمك)', total:'المجموع', again:'حل الورقة من جديد', sure:'تسليم الورقة؟', unans:n=>`لسه فيه ${n} سؤال من غير إجابة.`, allAns:'جاوبت على كل الأسئلة.', yes:'سلّم', no:'رجوع',
   note:{cancel:'⚠️ الدرس ده ملغي من المنهج، لكن جه عليه أسئلة في تقييمات الوزارة.', outbook:'⚠️ السؤال ده مش في الكتاب، لكنه جه في أحد المصادر.'},
   src:{B:'الكتاب', W25:'تقييمات الوزارة 2025/2026', W26:'تقييمات الوزارة 2026/2027', AZ:'نماذج الأزهر 2026/2027', PO:'مراجعة Pony', NEW:'سؤال جديد من الكتاب', EX:'امتحان نصف العام 2025/2026'}, srcL:'المصدر:', lesson:'درس'},
  en:{tag:'Theory', back:'Back to theory', err:'This set is locked', need:'Go to the home page and enter your code first.', home:'Home page',
   sch:'3C Coding School', subj:'Programming and Artificial Intelligence', grade:'Grade 10 · First Term',
-  nq:'Questions', marks:'Total marks', time:'Time: open', student:'Student name:',
+  nq:'Questions', marks:'Total marks', time:'Time: open', timeM:n=>`Time: ${n} minutes`, student:'Student name:',
   legend:'Each question shows its source, so you can see which ones already came in ministry assessments and mock exams.',
   S:{essay:'First: Answer the following questions:', tf:'Second: Put (✓) for the correct statement and (✗) for the wrong one, and correct the wrong one:', mcq:'Third: Choose the correct answer:', bank:'Fourth: Choose the suitable term for each statement:'},
   bankN:n=>`Group ${n}`, mark:n=>n===1?'(1 mark)':`(${n} marks)`, end:'End of questions · Good luck',
   fix:'Correction:', pick:'Choose…', submit:'Submit paper', answered:(a,b)=>`Answered ${a} of ${b}`,
   right:'Correct', wrong:a=>`Correct answer: ${a}`, skipped:a=>`Not answered. Correct answer: ${a}`, T:'✓ True', F:'✗ False', modelFix:'Model correction:',
-  modelT:'Model answer and marking points', check:'Compare your answer and tick each point you wrote (1 mark each):',
+  modelT:'Model answer and marking points', checkM:(m,n)=>`Compare your answer and tick each point you wrote (the ${n} points share the question’s ${m} marks):`, check:'Compare your answer and tick each point you wrote (1 mark each):',
   obj:'Objective', ess:'Essay (self-marked)', total:'Total', again:'Solve the paper again', sure:'Submit the paper?', unans:n=>`${n} question(s) are still unanswered.`, allAns:'You answered every question.', yes:'Submit', no:'Back',
   note:{cancel:'⚠️ This lesson was removed from the syllabus, but it came up in the ministry assessments.', outbook:'⚠️ This question is not in the textbook, but it came up in one of the sources.'},
   src:{B:'Textbook', W25:'Ministry assessments 2025/26', W26:'Ministry assessments 2026/27', AZ:'Azhar mock exams 2026/27', PO:'Pony revision', NEW:'New, from the textbook', EX:'Mid-year exam 2025/26'}, srcL:'Source:', lesson:'lesson'}
@@ -135,7 +135,8 @@ function load(){ try { st = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
 function save(){ const {got, tot} = totals(); st.n = countAns(); st.pct = tot ? Math.round(got * 100 / tot) : 0; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} }
 const items = () => S.sections.flatMap((s, si) => s.items.map((it, ii) => ({s, si, it, k: si + '-' + ii})));
 const countAns = () => items().filter(({s, k}) => s.k === 'essay' ? (st.ans[k] || '').trim() : st.ans[k] !== undefined && st.ans[k] !== '').length;
-const marksOf = (s, it) => s.k === 'essay' ? it.pts.length : 1;
+const marksOf = (s, it) => s.k === 'essay' ? (it.m || it.pts.length) : 1;
+const essGot = (k, it) => { const c = (st.self[k] || []).filter(Boolean).length; return it.m ? Math.round(it.m * c / it.pts.length * 2) / 2 : c; };
 function srcLine(it){
   return '';  // sources are kept in the data but not shown to students
   const t = T[lang]; if (!it.src || !it.src.length) return '';
@@ -154,7 +155,7 @@ const tblLine = it => it.tbl === 'ascii' ? ASCII : '';
 function paper(){
   const t = T[lang], all = items(), tot = all.reduce((a, x) => a + marksOf(x.s, x.it), 0);
   let h = `<div class="ph"><div><p><b>${t.sch}</b></p><p>3C Practice Hub</p></div><div class="c"><img src="logo3c.png" alt="">${esc(tx(S.title))}</div><div><p><b>${t.subj}</b></p><p>${t.grade}</p></div></div>
-    <div class="meta"><span>${t.nq}: ${NUM(all.length)}</span><span>${t.marks}: ${NUM(tot)}</span><span>${t.time}</span></div>
+    <div class="meta"><span>${t.nq}: ${NUM(all.length)}</span><span>${t.marks}: ${NUM(tot)}</span><span>${S.time ? t.timeM(S.time) : t.time}</span></div>
     <div class="name"><span>${t.student}</span><input id="nm" aria-label="name" value="${esc(st.name || '')}"></div>`;
   S.sections.forEach((s, si) => {
     const sm = s.items.reduce((a, it) => a + marksOf(s, it), 0);
@@ -166,7 +167,7 @@ function paper(){
 }
 function item(s, si, it, ii, g){
   const t = T[lang], k = si + '-' + ii, a = st.ans[k], dis = st.done ? 'disabled' : '';
-  if (s.k === 'essay') return `<li data-k="${k}"><div class="qline"><span>${fm(it.q)}</span><span class="mk">${t.mark(it.pts.length)}</span></div>${noteLine(it)}${srcLine(it)}${tblLine(it)}<textarea data-in="${k}" aria-label="answer" style="min-height:${Math.max(4, it.pts.length + 1) * 37}px" ${dis}>${esc(a || '')}</textarea>${st.done ? essayModel(k, it) : ''}</li>`;
+  if (s.k === 'essay') return `<li data-k="${k}"><div class="qline"><span>${fm(it.q)}</span><span class="mk">${t.mark(marksOf(s, it))}</span></div>${noteLine(it)}${srcLine(it)}${tblLine(it)}<textarea data-in="${k}" aria-label="answer" style="min-height:${Math.max(4, it.pts.length + 1) * 37}px" ${dis}>${esc(a || '')}</textarea>${st.done ? essayModel(k, it) : ''}</li>`;
   if (s.k === 'tf') {
     const fb = st.done ? (a === undefined ? `<div class="fb r">${t.skipped(it.a ? t.T : t.F)}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${t.wrong(it.a ? t.T : t.F)}</div>`) + (it.a ? '' : `<div class="fb n"><b>${t.modelFix}</b> ${fm(it.fix)}</div>`) : '';
     return `<li data-k="${k}"><div class="tf"><span>${fm(it.q)}</span><span class="box"><label class="${st.done && it.a===1 ? 'ok' : ''}"><input type="radio" name="r${k}" value="1" data-in="${k}" ${a==='1'?'checked':''} ${dis} aria-label="✓">✓</label><label class="${st.done && it.a===0 ? 'ok' : ''}"><input type="radio" name="r${k}" value="0" data-in="${k}" ${a==='0'?'checked':''} ${dis} aria-label="✗">✗</label></span></div>${noteLine(it)}${srcLine(it)}
@@ -182,12 +183,12 @@ function item(s, si, it, ii, g){
 }
 function essayModel(k, it){
   const t = T[lang], sel = st.self[k] || [];
-  return `<div class="model"><b>${t.modelT}</b><small>${t.check}</small>${it.pts.map((p, j) => `<label><input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''}><span>${fm(p)}</span></label>`).join('')}</div>`;
+  return `<div class="model"><b>${t.modelT}</b><small>${it.m && it.m !== it.pts.length ? t.checkM(it.m, it.pts.length) : t.check}</small>${it.pts.map((p, j) => `<label><input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''}><span>${fm(p)}</span></label>`).join('')}</div>`;
 }
 function totals(){
   let obj = 0, objT = 0, ess = 0, essT = 0;
   for (const {s, it, k} of items()) {
-    if (s.k === 'essay') { essT += it.pts.length; ess += (st.self[k] || []).filter(Boolean).length; }
+    if (s.k === 'essay') { essT += marksOf(s, it); ess += essGot(k, it); }
     else { objT += 1; if (st.ans[k] !== undefined && st.ans[k] !== '' && +st.ans[k] === it.a) obj += 1; }
   }
   return {obj, objT, ess, essT, got: obj + ess, tot: objT + essT};
