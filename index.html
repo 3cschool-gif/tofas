@@ -181,6 +181,8 @@ async function submit(e){
   location.hash = 'hub'; render(); scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
+  const home = e.target.closest('.logo, #crumb a');
+  if (home) { e.preventDefault(); if (view() !== 'hub') { location.hash = 'hub'; } else { render(); scrollTo({top: 0, behavior: 'smooth'}); const c = $('#code'); if (c) c.focus(); } return; }
   const l = e.target.closest('#langs button'); if (l) { lang = l.dataset.l; elang = lang; try { localStorage.setItem('tofas3c-lang', lang); localStorage.setItem('hub3c-elang', elang); } catch(err) {} render(); return; }
   const el = e.target.closest('[data-el]'); if (el) { elang = el.dataset.el; try { localStorage.setItem('hub3c-elang', elang); } catch(err) {} render(); return; }
   if (e.target.closest('#other')) { try { localStorage.removeItem('tofas3c-code'); } catch(err) {} B = null; history.replaceState(null, '', location.pathname); render(); return; }
