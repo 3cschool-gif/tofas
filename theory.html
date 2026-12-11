@@ -127,7 +127,7 @@ const tx = v => Array.isArray(v) ? (lang === 'ar' ? v[0] : v[1]) : v;
 const MATH = /[0-9A-Za-z(\[₀-₉⁰-⁹×÷+\-−=≈<|_'"%\/*][0-9A-Za-z()\[\]₀-₉⁰-⁹×÷+\-−=.,≈<>|_'"%\/:* ]*/g;
 const fm = v => { const t = String(tx(v) ?? ''); if (lang !== 'ar') return esc(t); let out = '', last = 0;
   for (const m of t.matchAll(MATH)) { let w = m[0]; let idx = m.index; const lab = /^\(\d+\)\s+/.exec(w); if (lab && /[0-9]/.test(w.slice(lab[0].length))) { out += esc(t.slice(last, idx)) + esc(lab[0]); idx += lab[0].length; w = w.slice(lab[0].length); last = idx; } if (!/[0-9×÷=+−₀-₉⁰-⁹]/.test(w)) continue;
-    const core = w.trimEnd(); out += esc(t.slice(last, idx)) + `<bdi dir="ltr">${esc(core)}</bdi>` + esc(w.slice(core.length)); last = idx + w.length; }
+    let core = w.replace(/[\s.,:;(]+$/, ''); const op = (core.match(/\(/g) || []).length, cl = (core.match(/\)/g) || []).length; if (op > cl) core = core.slice(0, core.lastIndexOf('(')).replace(/[\s.,:;(]+$/, ''); out += esc(t.slice(last, idx)) + `<bdi dir="ltr">${esc(core)}</bdi>` + esc(w.slice(core.length)); last = idx + w.length; }
   return out + esc(t.slice(last)); };
 const AB = {ar:['أ','ب','ج','د','هـ','و','ز'], en:['a','b','c','d','e','f','g']};
 const NUM = n => lang === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
