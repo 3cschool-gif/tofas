@@ -147,28 +147,28 @@ function render(){
   A.innerHTML = head() + `<p class="lead">${t.hi}</p><div class="choose">${card('pr', hasPr, t.prD, t.prL)}${card('th', hasTh, t.thD, t.thL)}</div>`;
 }
 function practical(){
-  const t = T[lang], E = B.exams || {};
+  const t = T[lang], q = T[elang] || t, E = B.exams || {};
   const units = (B.units || []).map(u => { const id = Object.keys(E).find(i => E[i].practice && i.split('-')[1] === u.id && E[i].lang === elang); return {u, id}; }).filter(x => x.id);
   const forms = Object.keys(E).filter(i => !E[i].practice && E[i].lang === elang).sort((a,b) => E[a].form - E[b].form);
   const web = (B.key || '').startsWith('t');
   const uCard = ({u, id}) => { const p = prog(id), b = ls('tofas3c-best-' + id), n = E[id].q.length;
-    return `<a class="unit" href="practice/exam.html?id=${esc(id)}" data-open="${esc(id)}"><span class="un${u.extra?' x':''}">${u.extra?'✦':u.n}</span><b>${esc(elang==='ar'?u.ar:u.en)}</b><small>${u.extra ? t.xtra : t.ch + ' <bdi dir="ltr">' + esc(u.ch) + '</bdi>'} · ${t.items(n)}${u.web?' · '+t.web:''}</small>${p ? `<span class="pill">${t.cont} ${p}</span>` : b !== null ? `<span class="pill ${+b >= n*0.8 ? 'g' : ''}">${t.best}: ${b}/${n}</span>` : `<span class="pill s">${t.start}</span>`}</a>`; };
+    return `<a class="unit" href="practice/exam.html?id=${esc(id)}" data-open="${esc(id)}"><span class="un${u.extra?' x':''}">${u.extra?'✦':u.n}</span><b>${esc(elang==='ar'?u.ar:u.en)}</b><small>${u.extra ? q.xtra : q.ch + ' <bdi dir="ltr">' + esc(u.ch) + '</bdi>'} · ${q.items(n)}${u.web?' · '+q.web:''}</small>${p ? `<span class="pill">${q.cont} ${p}</span>` : b !== null ? `<span class="pill ${+b >= n*0.8 ? 'g' : ''}">${q.best}: ${b}/${n}</span>` : `<span class="pill s">${q.start}</span>`}</a>`; };
   const fCard = id => { const e = E[id], p = prog(id);
-    return `<a class="unit" href="exam.html?id=${esc(id)}" data-open="${esc(id)}"><b>${t.form} ${e.form}</b><small>${t.items(e.q.length)} · ${t.open}${web?' · '+t.web:''}</small>${p ? `<span class="pill">${t.cont} ${p}</span>` : `<span class="pill s">${t.start}</span>`}</a>`; };
-  $('#app').innerHTML = head() + `<h1 style="font-size:30px">${t.pr}</h1>${langPick()}
-    ${units.length ? `<h2 class="sec">${t.pracU}</h2><p class="secnote">${t.pracUN}</p><div class="grid">${units.map(uCard).join('')}</div>` : ''}
-    ${forms.length ? `<h2 class="sec">${t.exams}</h2><p class="secnote">${t.examsN}</p><div class="grid">${forms.map(fCard).join('')}</div>` : ''}`;
+    return `<a class="unit" href="exam.html?id=${esc(id)}" data-open="${esc(id)}"><b>${q.form} ${e.form}</b><small>${q.items(e.q.length)} · ${q.open}${web?' · '+q.web:''}</small>${p ? `<span class="pill">${q.cont} ${p}</span>` : `<span class="pill s">${q.start}</span>`}</a>`; };
+  $('#app').innerHTML = head() + `<h1 style="font-size:30px">${t.pr}</h1>${langPick()}<div dir="${elang==='ar'?'rtl':'ltr'}" lang="${elang}">
+    ${units.length ? `<h2 class="sec">${q.pracU}</h2><p class="secnote">${q.pracUN}</p><div class="grid">${units.map(uCard).join('')}</div>` : ''}
+    ${forms.length ? `<h2 class="sec">${q.exams}</h2><p class="secnote">${q.examsN}</p><div class="grid">${forms.map(fCard).join('')}</div>` : ''}</div>`;
 }
 function theory(){
-  const t = T[lang], Th = B.theory;
-  const paper = (u, x) => { const st = thState(x.id), t = T[elang] || T[lang];
+  const t = T[lang], q = T[elang] || t, Th = B.theory;
+  const paper = (u, x) => { const st = thState(x.id), t = q;
     const pill = st && st.done ? `<span class="pill ${st.pct >= 80 ? 'g' : ''}">${st.pct}%</span>` : st && st.n ? `<span class="pill">${t.cont} ${st.n}/${x.count}</span>` : `<span class="pill s">${t.items(x.count)}</span>`;
     return `<a class="pp" href="theory.html?id=${esc(x.id)}" data-th="${esc(x.id)}"><b>${u.exam ? t.model : t.paper} ${x.part}</b>${pill}</a>`; };
   const card = u => `<div class="unit ${u.ready?'':'off'}${u.exam?' wide':''}" dir="${elang==='ar'?'rtl':'ltr'}" lang="${elang}"><span class="un">${u.n}</span><b>${esc(u.title[elang==='ar'?0:1])}</b><small>${esc(u.sub[elang==='ar'?0:1])}</small>
-    ${u.ready ? `<div class="pps${u.exam ? ' two' : ''}">${u.papers.map(x => paper(u, x)).join('')}</div>` : `<span class="pill s">${t.soon}</span>`}</div>`;
-  $('#app').innerHTML = head() + `<h1 style="font-size:30px">${t.th}</h1>${langPick()}
-    <h2 class="sec">${t.thU}</h2><p class="secnote">${t.thUN}</p><div class="hnote" role="note"><b>${t.noteT}</b> ${t.noteU}</div><div class="grid">${Th.units.map(card).join('')}</div>
-    ${(Th.exams||[]).length ? `<h2 class="sec">${t.thE}</h2><p class="secnote">${t.thEN}</p><div class="hnote" role="note"><b>${t.noteT}</b> ${t.noteE}</div><div class="grid">${Th.exams.map(card).join('')}</div>` : ''}`;
+    ${u.ready ? `<div class="pps${u.exam ? ' two' : ''}">${u.papers.map(x => paper(u, x)).join('')}</div>` : `<span class="pill s">${q.soon}</span>`}</div>`;
+  $('#app').innerHTML = head() + `<h1 style="font-size:30px">${t.th}</h1>${langPick()}<div dir="${elang==='ar'?'rtl':'ltr'}" lang="${elang}">
+    <h2 class="sec">${q.thU}</h2><p class="secnote">${q.thUN}</p><div class="hnote" role="note"><b>${q.noteT}</b> ${q.noteU}</div><div class="grid">${Th.units.map(card).join('')}</div>
+    ${(Th.exams||[]).length ? `<h2 class="sec">${q.thE}</h2><p class="secnote">${q.thEN}</p><div class="hnote" role="note"><b>${q.noteT}</b> ${q.noteE}</div><div class="grid">${Th.exams.map(card).join('')}</div>` : ''}</div>`;
 }
 async function submit(e){
   e.preventDefault();
