@@ -116,7 +116,7 @@ const ICON = {
 };
 function crumb(){
   const t = T[lang], v = view(), p = [];
-  if (B) p.push(`<a href="#hub">${t.home}</a>`);
+  if (B && (v === 'practical' || v === 'theory')) p.push(`<a href="#hub">${t.home}</a>`);
   if (B && v === 'practical') p.push('›', `<span>${t.pr}</span>`);
   if (B && v === 'theory') p.push('›', `<span>${t.th}</span>`);
   $('#crumb').innerHTML = p.join(' ');
@@ -129,7 +129,7 @@ function render(){
   $('#tag').textContent = t.tag; crumb();
   const A = $('#app'), v = view();
   document.title = '3C Practice Hub' + (B ? ' · ' + (B['name_' + lang] || B.name_ar) : '');
-  if (!B) {
+  if (!B || v === 'code') {
     A.innerHTML = `<section class="gate"><div><h1>${t.h1}</h1><p class="lead">${t.lead}</p>
       <form id="f" autocomplete="off"><input id="code" maxlength="16" spellcheck="false" placeholder="${t.ph}" aria-label="code"><button class="btn" id="go">${t.go}</button></form><p class="err" id="err" role="alert"></p></div>
       <div class="mini" dir="${lang==='ar'?'rtl':'ltr'}"><div class="hd"><span>${lang==='ar'?'البرمجة والذكاء الاصطناعي':'Programming and AI'}</span><span>${lang==='ar'?'الصف الأول الثانوي':'Grade 10'}</span><span>${lang==='ar'?'أولًا: أجب عن الأسئلة الآتية':'First: answer the following'}</span><span>${lang==='ar'?'ثانيًا: ضع علامة ✓ أو ✗':'Second: put ✓ or ✗'}</span></div>
@@ -181,8 +181,9 @@ async function submit(e){
   location.hash = 'hub'; render(); scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
-  const home = e.target.closest('.logo, #crumb a');
-  if (home) { e.preventDefault(); if (view() !== 'hub') { location.hash = 'hub'; } else { render(); scrollTo({top: 0, behavior: 'smooth'}); const c = $('#code'); if (c) c.focus(); } return; }
+  // logo = back to the code page (the saved code stays in the box); "Home" in the bar = back to the practical/theory choice
+  if (e.target.closest('.logo')) { e.preventDefault(); if (view() !== 'code') location.hash = 'code'; else { scrollTo({top: 0, behavior: 'smooth'}); const c = $('#code'); if (c) c.focus(); } return; }
+  if (e.target.closest('#crumb a')) { e.preventDefault(); location.hash = 'hub'; return; }
   const l = e.target.closest('#langs button'); if (l) { lang = l.dataset.l; elang = lang; try { localStorage.setItem('tofas3c-lang', lang); localStorage.setItem('hub3c-elang', elang); } catch(err) {} render(); return; }
   const el = e.target.closest('[data-el]'); if (el) { elang = el.dataset.el; try { localStorage.setItem('hub3c-elang', elang); } catch(err) {} render(); return; }
   if (e.target.closest('#other')) { try { localStorage.removeItem('tofas3c-code'); } catch(err) {} B = null; history.replaceState(null, '', location.pathname); render(); return; }
