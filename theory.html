@@ -116,7 +116,7 @@ const T = {
   legend:'جنب كل سؤال مكتوب مصدره، علشان تعرف الأسئلة اللي جت قبل كده في تقييمات الوزارة والنماذج.',
   ORD:['أولًا','ثانيًا','ثالثًا','رابعًا','خامسًا'], S:{essay:'أجب عن الأسئلة الآتية:', tf:'ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخطأ مع تصحيح الخطأ:', mcq:'اختر الإجابة الصحيحة:', bank:'اختر المصطلح المناسب لكل عبارة:', diag:'أجب عن الأسئلة الآتية من الرسم:'},
   fig:{data:'تدفق البيانات', ctl:'تدفق التحكم', store:'جهاز تخزين', orig:'الصورة الأصلية', ha:['نصف','جامع']}, anyOrder:'ترتيب [1] و [2] لا يهم.', byLetter:'اختر الحرف المناسب لكل فراغ:',
-  bankN:n=>`المجموعة ${n}`, mark:n=>n===1?'(درجة واحدة)':n===2?'(درجتان)':n<=10?`(${n} درجات)`:`(${n} درجة)`, end:'انتهت الأسئلة · مع تمنياتنا بالتوفيق',
+  bankN:n=>`المجموعة ${n}`, mark:n=>(n=Math.round(n*100)/100)===1?'(درجة واحدة)':n===0.5?'(نصف درجة)':n===2?'(درجتان)':!Number.isInteger(n)?`(${NUM(n)} درجة)`:n<=10?`(${NUM(n)} درجات)`:`(${NUM(n)} درجة)`, end:'انتهت الأسئلة · مع تمنياتنا بالتوفيق',
   fix:'التصحيح:', pick:'اختر…', submit:'تسليم الإجابات', answered:(a,b)=>`جاوبت ${a} من ${b}`,
   right:'إجابة صحيحة', wrong:a=>`الإجابة الصحيحة: ${a}`, skipped:a=>`مجاوبتش. الإجابة الصحيحة: ${a}`, T:'✓ صحيحة', F:'✗ خطأ', modelFix:'التصحيح النموذجي:',
   checkM:(m,n)=>`قارن إجابتك وعلّم على كل نقطة كتبتها (درجات السؤال ${NUM(m)} موزّعة على ${NUM(n)} نقاط بالتساوي):`, modelT:'الإجابة النموذجية ونقط التصحيح', check:'قارن إجابتك وعلّم على كل نقطة كتبتها (كل نقطة بدرجة):',
@@ -129,7 +129,7 @@ const T = {
   legend:'Each question shows its source, so you can see which ones already came in ministry assessments and mock exams.',
   ORD:['First','Second','Third','Fourth','Fifth'], S:{essay:'Answer the following questions:', tf:'Put (✓) for the correct statement and (✗) for the wrong one, and correct the wrong one:', mcq:'Choose the correct answer:', bank:'Choose the suitable term for each statement:', diag:'Answer from the diagrams:'},
   fig:{data:'Data flow', ctl:'Control flow', store:'Storage device', orig:'Original image', ha:['Half','adder']}, anyOrder:'The order of [1] and [2] does not matter.', byLetter:'Choose the right letter for each blank:',
-  bankN:n=>`Group ${n}`, mark:n=>n===1?'(1 mark)':`(${n} marks)`, end:'End of questions · Good luck',
+  bankN:n=>`Group ${n}`, mark:n=>(n=Math.round(n*100)/100)===1?'(1 mark)':`(${n} marks)`, end:'End of questions · Good luck',
   fix:'Correction:', pick:'Choose…', submit:'Submit answers', answered:(a,b)=>`Answered ${a} of ${b}`,
   right:'Correct', wrong:a=>`Correct answer: ${a}`, skipped:a=>`Not answered. Correct answer: ${a}`, T:'✓ True', F:'✗ False', modelFix:'Model correction:',
   modelT:'Model answer and marking points', checkM:(m,n)=>`Compare your answer and tick each point you wrote (the ${n} points share the question’s ${m} marks):`, check:'Compare your answer and tick each point you wrote (1 mark each):',
@@ -155,16 +155,17 @@ const fm1 = t => { if (!AR.test(t) && /[0-9]/.test(t)) { const lab = /^\s*\(\d+\
     let core = w.replace(/[\s.,:;(]+$/, ''); const op = (core.match(/\(/g) || []).length, cl = (core.match(/\)/g) || []).length; if (op > cl) core = core.slice(0, core.lastIndexOf('(')).replace(/[\s.,:;(]+$/, ''); out += esc(t.slice(last, idx)) + `<bdi dir="ltr">${esc(core)}</bdi>` + esc(w.slice(core.length)); last = idx + w.length; }
   return out + esc(t.slice(last)); };
 const AB = {ar:['أ','ب','ج','د','هـ','و','ز'], en:['a','b','c','d','e','f','g']};
-const NUM = n => lang === 'ar' ? String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
+const NUM = n => lang === 'ar' ? String(typeof n === 'number' ? Math.round(n * 100) / 100 : n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace('.', '٫') : String(typeof n === 'number' ? Math.round(n * 100) / 100 : n);
 function load(){ try { st = JSON.parse(localStorage.getItem(KEY)); } catch(e) {} if (!st || !st.ans) st = {ans:{}, fix:{}, self:{}, done:false, name:''}; }
 function save(){ const {got, tot} = totals(); st.n = countAns(); st.pct = tot ? Math.round(got * 100 / tot) : 0; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} }
 const items = () => S.sections.flatMap((s, si) => s.items.map((it, ii) => ({s, si, it, k: si + '-' + ii})));
 const has = k => st.ans[k] !== undefined && st.ans[k] !== '';
 const countAns = () => items().filter(({s, k, it}) => s.k === 'essay' ? (st.ans[k] || '').trim() : s.k === 'diag' ? it.sub.every((_, j) => has(k + '.' + j)) : has(k)).length;
-const marksOf = (s, it) => s.k === 'essay' ? (it.m || it.pts.length) : s.k === 'diag' ? it.sub.length : 1;
+const marksOf = (s, it) => s.k === 'essay' ? (it.m || it.pts.length) : s.k === 'diag' ? it.sub.length : (it.m || 1);
+const R2 = x => Math.round(x * 100) / 100;
 const subOk = (x, a) => a !== undefined && a !== '' && (x.ok || [x.a]).includes(+a);
 const diagOk = (it, k, j) => { const a = st.ans[k + '.' + j]; if (!subOk(it.sub[j], a)) return false; return !it.sub.slice(0, j).some((x, i) => x.ok && st.ans[k + '.' + i] === a); };
-const essGot = (k, it) => { const c = (st.self[k] || []).filter(Boolean).length; return it.m ? Math.round(it.m * c / it.pts.length * 2) / 2 : c; };
+const essGot = (k, it) => { const c = (st.self[k] || []).filter(Boolean).length; return it.m ? Math.round(it.m * c / it.pts.length * 4) / 4 : c; };
 function srcLine(it){
   return '';  // sources are kept in the data but not shown to students
   const t = T[lang]; if (!it.src || !it.src.length) return '';
@@ -306,12 +307,12 @@ function diagItem(t, k, it, dis){
 }
 
 function paper(){
-  const t = T[lang], all = items(), tot = all.reduce((a, x) => a + marksOf(x.s, x.it), 0);
+  const t = T[lang], all = items(), tot = R2(all.reduce((a, x) => a + marksOf(x.s, x.it), 0));
   let h = `<div class="ph"><div><p><b>${t.sch}</b></p><p>3C Practice Hub</p></div><div class="c"><img src="logo3c.png" alt="">${esc(tx(S.title))}</div><div><p><b>${t.subj}</b></p><p>${t.grade}</p></div></div>
     <div class="meta"><span>${t.nq}: ${NUM(all.length)}</span><span>${t.marks}: ${NUM(tot)}</span><span>${S.time ? t.timeM(S.time) : t.time}</span></div>
     <div class="name"><span>${t.student}</span><input id="nm" aria-label="name" value="${esc(st.name || '')}"></div>`;
   S.sections.forEach((s, si) => {
-    const sm = s.items.reduce((a, it) => a + marksOf(s, it), 0);
+    const sm = R2(s.items.reduce((a, it) => a + marksOf(s, it), 0));
     h += `<div class="qh"><h2>${t.ORD[si]}: ${t.S[s.k]}</h2><span class="mk">${t.mark(sm)}</span></div>`;
     if (s.k === 'bank') h += s.groups.map((g, gi) => `${s.groups.length > 1 ? `<p style="margin:12px 0 0;font-weight:700">${t.bankN(NUM(gi + 1))}</p>` : ''}<ol class="items" start="${g.from + 1}">${g.items.map((it, j) => item(s, si, it, g.from + j, g)).join('')}</ol>`).join('');
     else h += `<ol class="items">${s.items.map((it, ii) => item(s, si, it, ii)).join('')}</ol>`;
@@ -324,12 +325,12 @@ function item(s, si, it, ii, g){
   if (s.k === 'diag') return diagItem(t, k, it, dis);
   if (s.k === 'tf') {
     const fb = st.done ? (a === undefined ? `<div class="fb r">${t.skipped(it.a ? t.T : t.F)}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${t.wrong(it.a ? t.T : t.F)}</div>`) + (it.a ? '' : `<div class="fb n"><b>${t.modelFix}</b> ${fmS(it.fix)}</div>`) : '';
-    return `<li data-k="${k}"><div class="tf"><span>${fm(it.q)}</span><span class="box"><label class="${st.done && it.a===1 ? 'ok' : ''}"><input type="radio" name="r${k}" value="1" data-in="${k}" ${a==='1'?'checked':''} ${dis} aria-label="✓">✓</label><label class="${st.done && it.a===0 ? 'ok' : ''}"><input type="radio" name="r${k}" value="0" data-in="${k}" ${a==='0'?'checked':''} ${dis} aria-label="✗">✗</label></span></div>${noteLine(it)}${srcLine(it)}
+    return `<li data-k="${k}"><div class="tf"><span>${fm(it.q)}${it.m && it.m !== 1 ? ` <span class="mk">${t.mark(it.m)}</span>` : ''}</span><span class="box"><label class="${st.done && it.a===1 ? 'ok' : ''}"><input type="radio" name="r${k}" value="1" data-in="${k}" ${a==='1'?'checked':''} ${dis} aria-label="✓">✓</label><label class="${st.done && it.a===0 ? 'ok' : ''}"><input type="radio" name="r${k}" value="0" data-in="${k}" ${a==='0'?'checked':''} ${dis} aria-label="✗">✗</label></span></div>${noteLine(it)}${srcLine(it)}
       <div class="fixin" ${a === '0' ? '' : 'hidden'}><span>${t.fix}</span><input data-fix="${k}" value="${esc(st.fix[k] || '')}" ${dis} aria-label="correction"></div>${fb}</li>`;
   }
   if (s.k === 'mcq') {
     const fb = st.done ? (a === undefined ? `<div class="fb r">${t.skipped(`(${AB[lang][it.a]}) ` + tx(it.o[it.a]))}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${esc(t.wrong(`(${AB[lang][it.a]}) ` + tx(it.o[it.a])))}</div>`) : '';
-    return `<li data-k="${k}">${fm(it.q)}${noteLine(it)}${srcLine(it)}${tblLine(it)}${figLine(it)}<div class="opts">${it.o.map((o, j) => `<label class="${st.done ? (j === it.a ? 'ok' : (a !== undefined && +a === j ? 'no' : '')) : ''}"><input type="radio" name="r${k}" value="${j}" data-in="${k}" ${a===String(j)?'checked':''} ${dis}> (${AB[lang][j]}) ${fm(o)}</label>`).join('')}</div>${fb}</li>`;
+    return `<li data-k="${k}">${it.m && it.m !== 1 ? `<div class="qline"><span>${fm(it.q)}</span><span class="mk">${t.mark(it.m)}</span></div>` : fm(it.q)}${noteLine(it)}${srcLine(it)}${tblLine(it)}${figLine(it)}<div class="opts">${it.o.map((o, j) => `<label class="${st.done ? (j === it.a ? 'ok' : (a !== undefined && +a === j ? 'no' : '')) : ''}"><input type="radio" name="r${k}" value="${j}" data-in="${k}" ${a===String(j)?'checked':''} ${dis}> (${AB[lang][j]}) ${fm(o)}</label>`).join('')}</div>${fb}</li>`;
   }
   // bank
   const fb = st.done ? (a === undefined || a === '' ? `<div class="fb r">${esc(t.skipped(tx(g.words[it.a])))}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${esc(t.wrong(tx(g.words[it.a])))}</div>`) : '';
@@ -366,9 +367,9 @@ function totals(){
   for (const {s, it, k} of items()) {
     if (s.k === 'essay') { essT += marksOf(s, it); ess += essGot(k, it); }
     else if (s.k === 'diag') { objT += it.sub.length; obj += it.sub.filter((x, j) => diagOk(it, k, j)).length; }
-    else { objT += 1; if (st.ans[k] !== undefined && st.ans[k] !== '' && +st.ans[k] === it.a) obj += 1; }
+    else { const w = marksOf(s, it); objT += w; if (st.ans[k] !== undefined && st.ans[k] !== '' && +st.ans[k] === it.a) obj += w; }
   }
-  return {obj, objT, ess, essT, got: obj + ess, tot: objT + essT};
+  return {obj: R2(obj), objT: R2(objT), ess: R2(ess), essT: R2(essT), got: R2(obj + ess), tot: R2(objT + essT)};
 }
 function dock(){
   const t = T[lang], d = $('#dock'), all = items().length;
