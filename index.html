@@ -69,6 +69,7 @@ const T = {
   prL:['تدريبات على الفصول','امتحانات شاملة','النتيجة وشرح كل اختيار'], thL:['تدريبات على الوحدات (توقعات الامتحان)','امتحانات شاملة','إجابة نموذجية لكل سؤال مقالي'],
   soon:'قريبًا', other:'عندي كود تاني', qlang:'لغة الأسئلة', hi:'أهلًا! تحب تذاكر إيه؟',
   pracU:'تدريبات على الفصول', pracUN:'كل تدريب 15 سؤال، والأسئلة بتبدأ سهلة وبتصعب.', exams:'امتحانات شاملة', examsN:'امتحانات على المنهج كله بالوقت المفتوح، زي الامتحان الحقيقي.',
+  noteT:'ملحوظة مهمة:', noteU:'التدريبات مش نسخ من بعض. كل تدريب فيه أسئلة مختلفة، ومفيش سؤال بيتكرر في تدريبين. أسئلة الوحدة كلها متوزعة على تدريباتها، فعلشان تغطي الوحدة لازم تحل كل التدريبات.', noteE:'حل الامتحانات الشاملة بعد ما تخلص تدريبات الوحدات وتراجع غلطك. كل نموذج فيه أسئلة مختلفة عن باقي النماذج.',
   thU:'تدريبات على الوحدات', thUN:'توقعات الامتحان من كل وحدة، مقسمة على أكثر من تدريب. كل تدريب فيه مقالي، وصح وخطأ، واختر، وأكمل.', paper:'تدريب', model:'نموذج', thE:'امتحانات شاملة', thEN:'١٠ نماذج على المنهج كله بشكل ورقة الامتحان: ٢٠ سؤالًا (٣٠ درجة) في ساعة، نصها مقالي ونصها موضوعي. مفيش سؤال بيتكرر بين النماذج.',
   ch:'الفصول', q:'سؤال', best:'أحسن نتيجة', cont:'كمّل', start:'ابدأ', form:'نموذج', xtra:'إضافي (زيادة عن المنهج)', open:'الوقت مفتوح', web:'HTML و CSS',
   noTh:'النظري لصفك لسه بيتجهّز.', onlyLegacy:'الكود ده قديم وبيفتح جزء واحد بس. اطلب الكود الجديد من المدرّس علشان يفتحلك كل حاجة.', items:n=>`${n} سؤال`, done:'اتحلّ'},
@@ -79,6 +80,7 @@ const T = {
   prL:['Chapter practice','Comprehensive exams','Score and why each option is wrong'], thL:['Unit practice (expected exam questions)','Comprehensive exams','A model answer for every essay question'],
   soon:'Soon', other:'I have another code', qlang:'Question language', hi:'Hi! What do you want to study?',
   pracU:'Chapter practice', pracUN:'15 questions each, from easy to harder.', exams:'Comprehensive exams', examsN:'Full exams on the whole course, no time limit, like the real exam.',
+  noteT:'Important:', noteU:'The sets are not copies of each other. Each set has different questions and no question appears in two sets. All the unit’s questions are spread across its sets, so solve every set to cover the whole unit.', noteE:'Take the comprehensive exams after you finish the unit sets and review your mistakes. Each model has different questions from the others.',
   thU:'Unit practice', thUN:'Expected exam questions for each unit, split into practice sets. Each set has essay, true/false, multiple choice and completion.', paper:'Set', model:'Model', thE:'Comprehensive exams', thEN:'10 mock papers on the whole course, laid out like the exam: 20 questions (30 marks) in one hour, half essay and half objective. No question repeats across models.',
   ch:'Ch.', q:'questions', best:'Best', cont:'Continue', start:'Start', form:'Form', xtra:'Extra (beyond the course)', open:'No time limit', web:'HTML and CSS',
   noTh:'Theory for your grade is being prepared.', onlyLegacy:'This is an old code that opens one part only. Ask your teacher for the new code to open everything.', items:n=>`${n} questions`, done:'Done'}
@@ -165,8 +167,8 @@ function theory(){
   const card = u => `<div class="unit ${u.ready?'':'off'}${u.exam?' wide':''}" dir="${elang==='ar'?'rtl':'ltr'}" lang="${elang}"><span class="un">${u.n}</span><b>${esc(u.title[elang==='ar'?0:1])}</b><small>${esc(u.sub[elang==='ar'?0:1])}</small>
     ${u.ready ? `<div class="pps${u.exam ? ' two' : ''}">${u.papers.map(x => paper(u, x)).join('')}</div>` : `<span class="pill s">${t.soon}</span>`}</div>`;
   $('#app').innerHTML = head() + `<h1 style="font-size:30px">${t.th}</h1>${langPick()}
-    <h2 class="sec">${t.thU}</h2><p class="secnote">${t.thUN}</p><div class="grid">${Th.units.map(card).join('')}</div>
-    ${(Th.exams||[]).length ? `<h2 class="sec">${t.thE}</h2><p class="secnote">${t.thEN}</p><div class="grid">${Th.exams.map(card).join('')}</div>` : ''}`;
+    <h2 class="sec">${t.thU}</h2><p class="secnote">${t.thUN}</p><div class="hnote" role="note"><b>${t.noteT}</b> ${t.noteU}</div><div class="grid">${Th.units.map(card).join('')}</div>
+    ${(Th.exams||[]).length ? `<h2 class="sec">${t.thE}</h2><p class="secnote">${t.thEN}</p><div class="hnote" role="note"><b>${t.noteT}</b> ${t.noteE}</div><div class="grid">${Th.exams.map(card).join('')}</div>` : ''}`;
 }
 async function submit(e){
   e.preventDefault();
