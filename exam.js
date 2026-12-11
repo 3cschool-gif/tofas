@@ -59,7 +59,7 @@ function fresh(mode, idx, shuf){ const V = idx.map(i => ({i, p: shuf ? shuffle(D
 async function init(){
   try { D = JSON.parse(sessionStorage.getItem('tofas3c-x-' + id)); } catch(e) { D = null; }
   const lang = (D && D.lang) ? D.lang : (/-en(-|$)/.test(id) ? 'en' : 'ar'); const r = document.documentElement; r.lang = lang; r.dir = lang === 'ar' ? 'rtl' : 'ltr'; L = T[lang];
-  if (!D || !D.q) { $('main').innerHTML = `<div class="qpanel" style="position:static;max-width:560px"><h2 style="margin-top:0">${L.err}</h2><p>${L.need}</p><a class="finish" style="display:inline-block;text-decoration:none" href="./#practical">${L.home}</a></div>`; bar(false); $('timeBox').hidden = true; $('sep').hidden = true; return; }
+  if (!D || !D.q) { $('main').innerHTML = `<div class="qpanel" style="position:static;max-width:560px"><h2 style="margin-top:0">${L.err}</h2><p>${L.need}</p><a class="finish" style="display:inline-block;text-decoration:none" href="index.html#practical">${L.home}</a></div>`; bar(false); $('timeBox').hidden = true; $('sep').hidden = true; return; }
   document.title = `3C Practice Hub · ${D.subj} · ${D.name}`;
   $('ttl').textContent = D.subj; $('sub').textContent = `${D.name} · ${lang==='ar'?'نموذج':'Form'} ${D.form}`;
   $('menuTxt').textContent = L.list; $('backBtn').textContent = L.back; $('nextBtn').textContent = L.next; $('finishBtn').textContent = L.finish; $('laterBtn').textContent = L.later;
@@ -244,7 +244,7 @@ function showResult(filter){
   $('main').innerHTML = `
   <div class="score"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#ffffff26" stroke-width="13"/><circle cx="75" cy="75" r="62" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="72" text-anchor="middle" fill="#fff" font-size="32" font-weight="700">${sc}/${n}</text><text x="75" y="100" text-anchor="middle" fill="#cfe3ea" font-size="18">${pct}%</text></svg>
   <div><h2>${S.mode === 'retry' ? L.retryTitle : L.res}</h2><p style="font-size:20px;margin:2px 0">⏱ ${L.time} <b>${fmtT(S.el)}</b></p><p>${L.msg(pct)}</p><div class="stats"><span>${L.correct}: ${sc}</span><span>${L.wrong}: ${wrong}</span><span>${L.skip}: ${skip}</span></div>
-  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">${wrongIdx.length ? `<button class="finish" id="redo">${L.redo(wrongIdx.length)}</button>` : ''}<button class="later" id="retry">${L.retry}</button><a class="arrow back" style="text-decoration:none" href="./#practical">${L.home}</a></div></div></div>
+  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">${wrongIdx.length ? `<button class="finish" id="redo">${L.redo(wrongIdx.length)}</button>` : ''}<button class="later" id="retry">${L.retry}</button><a class="arrow back" style="text-decoration:none" href="index.html#practical">${L.home}</a></div></div></div>
   <div class="rgrid">
     <section class="card2"><h3>${L.weakT}</h3><p class="small">${L.weakHint}</p><div class="tlist">${tps.map(t => { const p = Math.round(t.ok*100/t.n), w = t.ok/t.n < 0.6;
       return `<div class="trow ${w?'weak':''}"><span class="tn">${esc(t.t)}</span><span class="tb"><i style="width:${p}%"></i></span><span class="tv">${t.ok}/${t.n}</span><span class="tt">${w ? L.review : L.good}</span></div>`; }).join('')}</div></section>
@@ -267,7 +267,7 @@ $('menuBtn').addEventListener('click', () => { if (D && S) drawer(); });
 $('backBtn').addEventListener('click', () => go(S.cur - 1));
 $('nextBtn').addEventListener('click', () => S.cur < S.V.length - 1 ? go(S.cur + 1) : confirmFinish());
 $('finishBtn').addEventListener('click', confirmFinish);
-$('laterBtn').addEventListener('click', () => { save(); location.href = './#practical'; });
+$('laterBtn').addEventListener('click', () => { save(); location.href = 'index.html#practical'; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.done) save(); });
 window.addEventListener('pagehide', () => { if (S && !S.done) save(); });
 $('main').addEventListener('input', e => { if (e.target.id === 'nm') { try { localStorage.setItem('tofas3c-name', e.target.value); } catch(err) {} updShare(); } });
