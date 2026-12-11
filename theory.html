@@ -69,6 +69,15 @@ select.pick{font:inherit;font-size:16px;border:0;border-bottom:1.5px dotted #111
 .dlegend{display:flex;flex-wrap:wrap;gap:6px 18px;background:#eef1f5;border-radius:10px;padding:8px 12px;margin:6px 0;font:15px/1.6 "Noto Sans Arabic","Noto Sans",sans-serif}
 .drow .chips label{min-width:46px;justify-content:center;font-weight:700}
 .drow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.drow>b{flex:none;min-width:40px;max-width:40%;padding-top:6px}
+.tb{margin:2px 0 6px}.tb .cap{font-weight:700;margin-bottom:6px}
+.tb .tw{display:flex;gap:10px;align-items:stretch;max-width:100%;overflow-x:auto}
+.tb table{border-collapse:collapse;font:15px/1.4 "Noto Sans","Noto Sans Arabic",sans-serif;background:#fff;border:1px solid #c9d3dc}
+.tb th{background:#002536;color:#fff;padding:6px 14px;font-weight:700;white-space:nowrap}
+.tb td{border:1px solid #d5dbe2;padding:5px 14px;text-align:center;white-space:nowrap}
+.tb th.hl{background:#f2b705;color:#3a2a00}.tb td.hl{background:#fff4d1;font-weight:700}
+.tb.col table{border:0;background:none;font-family:"Noto Sans Mono",monospace;font-size:17px}.tb.col td{border:0;padding:1px 7px}.tb.col tr:last-child td{border-top:2px solid #333;font-weight:700}.tb.col td:first-child{color:#7a5a00;font-size:13px;font-family:"Noto Sans Arabic",sans-serif}
+.tb .up{display:flex;flex-direction:column;align-items:center;color:#b07d00;border-inline-start:3px solid #f2b705;padding:0 6px}.tb .up i{font-style:normal;margin-top:-4px}.tb .up b{writing-mode:vertical-rl;font-size:13px;margin-top:6px}
+.tb .res{display:inline-block;margin-top:8px;background:#e1f5f8;border:1.5px solid #41c4d8;border-radius:8px;padding:4px 14px;font-weight:700;font-size:16px}
 .model{font:15px/1.75 "Noto Sans Arabic","Noto Sans",sans-serif;background:#eef7fa;border:1.5px solid #41c4d8;border-radius:12px;padding:10px 14px;margin-top:8px}
 .model b{display:block;margin-bottom:2px;color:#0b5a68}
 .model small{color:#55606c}
@@ -322,9 +331,18 @@ function item(s, si, it, ii, g){
   const fb = st.done ? (a === undefined || a === '' ? `<div class="fb r">${esc(t.skipped(tx(g.words[it.a])))}</div>` : +a === it.a ? `<div class="fb g">${t.right}</div>` : `<div class="fb r">${esc(t.wrong(tx(g.words[it.a])))}</div>`) : '';
   return `<li data-k="${k}">${fm(it.q)}${noteLine(it)}${srcLine(it)}<div class="chips">${g.words.map((w, j) => `<label class="${st.done ? (j === it.a ? 'ok' : (a !== undefined && a !== '' && +a === j ? 'no' : '')) : ''}"><input type="radio" name="r${k}" value="${j}" data-in="${k}" ${a===String(j)?'checked':''} ${dis}>${fm(w)}</label>`).join('')}</div>${fb}</li>`;
 }
+// a model-answer table (conversions, truth tables, column sums, step tables)
+function tblHtml(p){
+  const cell = c => { const v = String(tx(c) ?? ''); return AR.test(v) ? esc(v) : `<bdi dir="ltr">${esc(v)}</bdi>`; };
+  const cls = i => i === p.hl ? ' class="hl"' : '';
+  const head = p.head ? `<thead><tr>${p.head.map((h, i) => `<th${cls(i)}>${cell(h)}</th>`).join('')}</tr></thead>` : '';
+  const body = `<tbody>${p.rows.map(r => `<tr>${r.map((c, i) => `<td${cls(i)}>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const arrow = p.arrow ? `<div class="up" aria-hidden="true"><i>▲</i><b>${esc(tx(p.arrow))}</b></div>` : '';
+  return `<div class="tb${p.arith ? ' col' : ''}">${p.cap ? `<div class="cap">${fm(p.cap)}</div>` : ''}<div class="tw"><table dir="${p.ltr ? 'ltr' : (lang === 'ar' ? 'rtl' : 'ltr')}">${head}${body}</table>${arrow}</div>${p.res ? `<div class="res">${Array.isArray(p.res) ? fm(p.res) : `<bdi dir="ltr">${esc(p.res)}</bdi>`}</div>` : ''}</div>`;
+}
 function essayModel(k, it){
   const t = T[lang], sel = st.self[k] || [];
-  return `<div class="model"><b>${t.modelT}</b><small>${it.m && it.m !== it.pts.length ? t.checkM(it.m, it.pts.length) : t.check}</small>${it.pts.map((p, j) => `<label><input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''}><span>${fmS(p)}</span></label>`).join('')}</div>`;
+  return `<div class="model"><b>${t.modelT}</b><small>${it.m && it.m !== it.pts.length ? t.checkM(it.m, it.pts.length) : t.check}</small>${it.pts.map((p, j) => `<label><input type="checkbox" data-self="${k}" data-j="${j}" ${sel[j] ? 'checked' : ''}><span>${p && p.tbl ? tblHtml(p) : fmS(p)}</span></label>`).join('')}</div>`;
 }
 function totals(){
   let obj = 0, objT = 0, ess = 0, essT = 0;
