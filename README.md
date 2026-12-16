@@ -8,4 +8,4 @@ One access code per grade and term opens:
 
 Content is encrypted (`hub/d/`); students need an access code from their teacher. Old exam and practice codes still open their part (`d/`, `practice/d/`), and `/practice` now redirects to the hub.
 
-© 3C Coding School. All rights reserved. The content of this repository may not be copied, reused or redistributed without permission.
+Designed and developed by [Asmaa Elbadry](https://www.linkedin.com/in/asmaa-elbadry-2567881b5/) — Academic Lead & Head of Quality.
